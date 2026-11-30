@@ -36,7 +36,16 @@ const format = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** Local time in Davao, with a colon that ticks every second. */
-export default function LocalTime({ className = "", prefix = "Davao" }: { className?: string; prefix?: string }) {
+export default function LocalTime({
+  className = "",
+  prefix = "Davao",
+  zone = true,
+}: {
+  className?: string;
+  prefix?: string;
+  /** Whether to print the zone, "PHT", after the time. */
+  zone?: boolean;
+}) {
   const t = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [hh, mm] = t ? format.format(t).split(":") : ["--", "--"];
   const tick = t ? Math.floor(t / 1000) % 2 === 0 : true;
@@ -46,7 +55,8 @@ export default function LocalTime({ className = "", prefix = "Davao" }: { classN
       {prefix ? `${prefix} ` : ""}
       {hh}
       <span style={{ opacity: tick ? 1 : 0.25, transition: "opacity 0.3s ease" }}>:</span>
-      {mm} PHT
+      {mm}
+      {zone ? " PHT" : ""}
     </span>
   );
 }
