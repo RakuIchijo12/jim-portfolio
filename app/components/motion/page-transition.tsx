@@ -15,17 +15,17 @@ const NavigateContext = createContext<(href: string, label?: string) => void>(()
 export const usePageTransition = () => useContext(NavigateContext);
 
 /**
- * Route changes play behind one panel: it rises to cover the page with a
- * shell line naming the destination, the route changes underneath, and the
- * panel lifts away once the new page has rendered. Same-page hash links
- * just scroll.
+ * Route changes play behind a mission card: a dark panel rises over the
+ * page with the destination's title in the sunset lettering and a spinner
+ * in the corner, the route changes underneath, and the panel lifts away
+ * once the new page has rendered. Same-page hash links just scroll.
  */
 export function PageTransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [phase, setPhase] = useState<Phase>("idle");
   const [label, setLabel] = useState("");
-  const [dest, setDest] = useState("");
+  const [kicker, setKicker] = useState("");
   const target = useRef<string | null>(null);
   const origin = useRef(pathname);
 
@@ -42,8 +42,9 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       }
       target.current = href;
       origin.current = window.location.pathname;
-      setLabel(nextLabel);
-      setDest(url.pathname === "/" ? `~${url.hash ? `/${url.hash.slice(1)}` : ""}` : `~${url.pathname}`);
+      const mission = url.pathname.startsWith("/projects/");
+      setKicker(mission ? "Starting mission" : "Returning to");
+      setLabel(nextLabel || (mission ? "Mission" : "Davao City"));
       setPhase("cover");
     },
     [router],
@@ -86,20 +87,23 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
           onAnimationComplete={covering ? onCovered : revealing ? onRevealed : undefined}
         />
         <m.div
-          className="curtain__line"
+          className="curtain__card"
           initial={false}
-          animate={covering ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
-          transition={{ duration: 0.35, ease: sweep, delay: covering ? 0.25 : 0 }}
+          animate={covering ? { opacity: 1, y: 0 } : { opacity: 0, y: -18 }}
+          transition={{ duration: 0.4, ease: sweep, delay: covering ? 0.22 : 0 }}
         >
-          <p>
-            <span className="curtain__prompt">jimuel@portfolio</span>
-            <span className="curtain__dim">:</span>
-            <span className="curtain__path">~</span>
-            <span className="curtain__dim">$</span> cd {dest}
-          </p>
-          {label && <p className="curtain__label">Loading {label}</p>}
-          <span className="curtain__bar" />
+          <p className="curtain__kicker">{kicker}</p>
+          <p className="curtain__title">{label}</p>
         </m.div>
+        <m.p
+          className="curtain__load"
+          initial={false}
+          animate={{ opacity: covering ? 1 : 0 }}
+          transition={{ duration: 0.3, delay: covering ? 0.3 : 0 }}
+        >
+          <span className="spinner-ring" />
+          Loading
+        </m.p>
       </div>
     </NavigateContext.Provider>
   );

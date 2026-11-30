@@ -9,13 +9,17 @@ export const socialLinks = [
   { href: `mailto:${contactEmail}`,                                    label: "Email",     icon: "mail"      },
 ] as const;
 
+/**
+ * The sections, named the way a game menu would name them, each with the
+ * plain word beside it so nobody has to guess what "Arsenal" holds.
+ */
 export const navLinks = [
-  { href: "#home",       label: "Home"       },
-  { href: "#about",      label: "About"      },
-  { href: "#stack",      label: "Stack"      },
-  { href: "#projects",   label: "Projects"   },
-  { href: "#experience", label: "Experience" },
-  { href: "#contact",    label: "Contact"    },
+  { href: "#home",       label: "Home",     plain: "Home"       },
+  { href: "#about",      label: "Profile",  plain: "About"      },
+  { href: "#stack",      label: "Arsenal",  plain: "Tech stack" },
+  { href: "#projects",   label: "Missions", plain: "Projects"   },
+  { href: "#experience", label: "Career",   plain: "Experience" },
+  { href: "#contact",    label: "Contact",  plain: "Contact"    },
 ];
 
 export const identityTags = [
@@ -145,9 +149,9 @@ export const totalTechnologies = stackGroups.reduce((n, g) => n + g.items.length
 
 /** Numeric so the hero can count them up on entry. */
 export const heroStats = [
-  { n: 2,                  suffix: "+", label: "Years Experience" },
-  { n: totalTechnologies,  suffix: "",  label: "Technologies"     },
-  { n: 3,                  suffix: "",  label: "Industries"       },
+  { n: 2,                  suffix: "+", label: "Years in the field"  },
+  { n: totalTechnologies,  suffix: "",  label: "Tools in the arsenal" },
+  { n: 3,                  suffix: "",  label: "Industries"          },
 ];
 
 export const projects = [

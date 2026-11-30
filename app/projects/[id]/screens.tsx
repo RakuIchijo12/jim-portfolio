@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
+import { pad } from "@/app/lib/project-looks";
 import { ease } from "@/app/components/ui/reveal";
 import { useLenis } from "@/app/components/motion/smooth-scroll";
 import { ChevronIcon, CloseIcon } from "@/app/components/ui/icons";
@@ -10,15 +11,11 @@ import { ChevronIcon, CloseIcon } from "@/app/components/ui/icons";
 type Shot = { src: string; alt: string };
 
 const sweep = [0.76, 0, 0.24, 1] as const;
-const pad = (n: number) => String(n).padStart(2, "0");
 
 /** "Obsentry: Admin Dashboard" -> "Admin Dashboard". */
 export function screenLabel(alt: string) {
   return alt.replace(/^[^:]*:\s*/, "");
 }
-
-/** "/projects/obsentry/login.webp" -> "login.webp", like a file in the repo. */
-const fileName = (src: string) => src.split("/").pop() ?? src;
 
 /* ── Full-size viewer ──────────────────────────────────────────────────── */
 
@@ -76,7 +73,9 @@ function Lightbox({
       <div aria-hidden="true" className="absolute inset-0" onClick={onClose} />
 
       <div className="lightbox__bar">
-        <span className="lightbox__file">{fileName(shot.src)}</span>
+        <span className="lightbox__rec">
+          <span className="frame__dot" /> CAM {pad(index + 1)}
+        </span>
         <span className="lightbox__count">
           {pad(index + 1)} / {pad(count)}
         </span>
@@ -122,8 +121,9 @@ function Lightbox({
 }
 
 /**
- * The screens chapter: every screen as a window in a grid, the first one
- * full width, and any of them opens full size with the arrow keys to step.
+ * The screens as surveillance stills: each one a print with its camera
+ * number, the first one full width, and any of them opens full size with
+ * the arrow keys to step.
  */
 export default function Screens({ shots }: { shots: readonly Shot[] }) {
   const [open, setOpen] = useState<number | null>(null);
@@ -171,17 +171,12 @@ export default function Screens({ shots }: { shots: readonly Shot[] }) {
                 setOpen(i);
               }}
             >
-              <span className="shot__bar" aria-hidden="true">
-                <span className="win__lights">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="shot__file">{fileName(shot.src)}</span>
-              </span>
               <span className="shot__img">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={shot.src} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+              </span>
+              <span aria-hidden="true" className="shot__cam">
+                <span className="frame__dot" /> CAM {pad(i + 1)}
               </span>
             </button>
             <p className="shot__cap">

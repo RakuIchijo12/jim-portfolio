@@ -4,19 +4,21 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
 import { contactEmail, navLinks, projects, resumeHref, socialLinks } from "@/app/lib/data";
+import { lookFor } from "@/app/lib/project-looks";
 import { createStore } from "@/app/lib/store";
 import { toggleTheme } from "@/app/lib/theme";
+import { CHEATS } from "@/app/components/cheats";
 import { usePageTransition } from "@/app/components/motion/page-transition";
 import { scrollToTarget, useLenis } from "@/app/components/motion/smooth-scroll";
+import { Blip, type BlipKind } from "@/app/components/ui/game-icons";
 import {
-  ArrowRightIcon,
   ArrowUpRightIcon,
+  ChevronIcon,
   CopyIcon,
   DocumentIcon,
-  HashIcon,
   MoonIcon,
   SearchIcon,
-  TerminalIcon,
+  SparkIcon,
 } from "@/app/components/ui/icons";
 
 const paletteStore = createStore(false);
@@ -35,7 +37,7 @@ export function useShortcutLabel() {
 
 type Command = {
   id: string;
-  group: "Navigate" | "Projects" | "Actions" | "Links";
+  group: "Travel" | "Missions" | "Actions" | "Cheats" | "Contacts";
   label: string;
   hint?: string;
   keywords?: string;
@@ -45,10 +47,20 @@ type Command = {
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
+const BLIP_FOR: Record<string, BlipKind> = {
+  "#home": "home",
+  "#about": "profile",
+  "#stack": "arsenal",
+  "#projects": "missions",
+  "#experience": "career",
+  "#contact": "contact",
+};
+
 /**
- * Ctrl+K (or /) opens a command palette, the way a code editor does: jump
- * to a section, open a case study, copy the email, switch the theme. It is
- * only rendered while open, so it costs nothing the rest of the time.
+ * Ctrl+K (or /) opens the interaction menu, the quick menu an open-world
+ * game keeps a key away: travel to a section, start a mission, copy the
+ * email, change the time of day, or enter a cheat. It is only rendered
+ * while open, so it costs nothing the rest of the time.
  */
 export default function CommandPalette() {
   const open = useSyncExternalStore(paletteStore.subscribe, paletteStore.get, () => false);
@@ -87,8 +99,8 @@ function Palette({ onClose }: { onClose: () => void }) {
   const commands = useMemo<Command[]>(() => {
     const goSection = (href: string) => () => {
       onClose();
-      if (pathname === "/") window.setTimeout(() => scrollToTarget(href), 60);
-      else navigate(`/${href}`, href.slice(1));
+      if (pathname === "/") window.setTimeout(() => scrollToTarget(href === "#home" ? 0 : href), 60);
+      else navigate(`/${href}`, navLinks.find((l) => l.href === href)?.label);
     };
     const openUrl = (url: string) => () => {
       onClose();
@@ -98,19 +110,20 @@ function Palette({ onClose }: { onClose: () => void }) {
     return [
       ...navLinks.map<Command>((link) => ({
         id: `nav-${link.href}`,
-        group: "Navigate",
-        label: `Go to ${link.label}`,
-        hint: link.href,
-        icon: <HashIcon className="h-4 w-4" />,
+        group: "Travel",
+        label: link.label,
+        hint: link.plain,
+        keywords: link.href,
+        icon: <Blip kind={BLIP_FOR[link.href] ?? "home"} className="h-3.5 w-3.5" />,
         run: goSection(link.href),
       })),
-      ...projects.map<Command>((project) => ({
+      ...projects.map<Command>((project, i) => ({
         id: `project-${project.id}`,
-        group: "Projects",
+        group: "Missions",
         label: project.name,
-        hint: project.category,
-        keywords: project.technologies.join(" "),
-        icon: <TerminalIcon className="h-4 w-4" />,
+        hint: `Mission ${String(i + 1).padStart(2, "0")}`,
+        keywords: `${project.category} ${lookFor(project.id).codename} ${project.technologies.join(" ")}`,
+        icon: <Blip kind="missions" className="h-3.5 w-3.5" />,
         run: () => {
           onClose();
           navigate(`/projects/${project.id}`, project.name);
@@ -125,7 +138,7 @@ function Palette({ onClose }: { onClose: () => void }) {
         icon: <CopyIcon className="h-4 w-4" />,
         run: () => {
           navigator.clipboard?.writeText(contactEmail).then(
-            () => setToast("Email copied to clipboard"),
+            () => setToast("Email copied"),
             () => setToast(contactEmail),
           );
         },
@@ -133,8 +146,9 @@ function Palette({ onClose }: { onClose: () => void }) {
       {
         id: "theme",
         group: "Actions",
-        label: "Toggle light / dark theme",
-        keywords: "appearance mode",
+        label: "Change time of day",
+        hint: "Day / Night",
+        keywords: "theme light dark appearance mode",
         icon: <MoonIcon className="h-4 w-4" />,
         run: () => {
           onClose();
@@ -144,17 +158,30 @@ function Palette({ onClose }: { onClose: () => void }) {
       {
         id: "resume",
         group: "Actions",
-        label: "Open résumé (PDF)",
+        label: "Open résumé",
+        hint: "PDF",
         keywords: "cv resume download",
         icon: <DocumentIcon className="h-4 w-4" />,
         run: openUrl(resumeHref),
       },
+      ...CHEATS.map<Command>((cheat) => ({
+        id: `cheat-${cheat.code}`,
+        group: "Cheats",
+        label: cheat.code,
+        hint: cheat.effect,
+        keywords: "cheat code secret",
+        icon: <SparkIcon className="h-4 w-4" />,
+        run: () => {
+          onClose();
+          window.setTimeout(cheat.run, 120);
+        },
+      })),
       ...socialLinks
         .filter((link) => link.icon !== "mail")
         .map<Command>((link) => ({
           id: `link-${link.label}`,
-          group: "Links",
-          label: `Open ${link.label}`,
+          group: "Contacts",
+          label: link.label,
           hint: link.href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
           icon: <ArrowUpRightIcon className="h-4 w-4" />,
           run: openUrl(link.href),
@@ -172,7 +199,7 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   const current = Math.min(active, Math.max(results.length - 1, 0));
 
-  // Hold the page still and return focus where it was when the palette closes.
+  // Hold the page still and return focus where it was when the menu closes.
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     lenis?.stop();
@@ -222,30 +249,41 @@ function Palette({ onClose }: { onClose: () => void }) {
 
   return (
     <m.div
-      className="palette"
+      className="imenu"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       onKeyDown={onKeyDown}
     >
-      <div aria-hidden="true" className="palette__scrim" onClick={onClose} />
+      <div aria-hidden="true" className="imenu__scrim" onClick={onClose} />
       <m.div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
-        className="palette__box"
-        initial={{ opacity: 0, y: -12, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -8, scale: 0.98 }}
-        transition={{ duration: 0.22, ease }}
+        aria-label="Interaction menu"
+        className="imenu__box"
+        initial={{ opacity: 0, x: -24 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -16 }}
+        transition={{ duration: 0.26, ease }}
       >
-        <div className="palette__search">
-          <SearchIcon className="h-4 w-4 shrink-0 text-subtle" />
+        <div className="imenu__banner" aria-hidden="true">
+          <span className="imenu__script">Interaction</span>
+          <span className="imenu__title">Menu</span>
+        </div>
+        <div className="imenu__sub">
+          <span>Jimuel Rodado</span>
+          <span aria-hidden="true">
+            {results.length ? current + 1 : 0} / {results.length}
+          </span>
+        </div>
+
+        <div className="imenu__search">
+          <SearchIcon className="h-4 w-4 shrink-0" />
           <input
             ref={inputRef}
-            className="palette__input"
-            placeholder="Type a command or search"
+            className="imenu__input"
+            placeholder="Search the menu"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -253,7 +291,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             }}
             role="combobox"
             aria-expanded="true"
-            aria-controls="palette-list"
+            aria-controls="imenu-list"
             aria-activedescendant={results[current] ? `cmd-${results[current].id}` : undefined}
             autoComplete="off"
             spellCheck={false}
@@ -261,44 +299,44 @@ function Palette({ onClose }: { onClose: () => void }) {
           <kbd className="kbd">Esc</kbd>
         </div>
 
-        <ul ref={listRef} id="palette-list" role="listbox" className="palette__list" data-lenis-prevent>
-          {results.length === 0 && <li className="palette__empty">No matching commands.</li>}
+        <ul ref={listRef} id="imenu-list" role="listbox" className="imenu__list" data-lenis-prevent>
+          {results.length === 0 && <li className="imenu__empty">Nothing here. Try another word.</li>}
           {results.map((cmd, i) => {
             const heading = cmd.group !== lastGroup ? cmd.group : null;
             lastGroup = cmd.group;
             return (
               <li key={cmd.id} role="presentation">
-                {heading && <p className="palette__group">{heading}</p>}
+                {heading && <p className="imenu__group">{heading}</p>}
                 <button
                   type="button"
                   id={`cmd-${cmd.id}`}
                   role="option"
                   aria-selected={i === current}
                   data-index={i}
-                  className="palette__item"
+                  className="imenu__item"
                   tabIndex={-1}
                   onMouseMove={() => i !== current && setActive(i)}
                   onClick={() => cmd.run()}
                 >
-                  <span className="palette__icon">{cmd.icon}</span>
-                  <span className="palette__label">{cmd.label}</span>
-                  {cmd.hint && <span className="palette__hint">{cmd.hint}</span>}
-                  <ArrowRightIcon className="palette__go h-3.5 w-3.5" />
+                  <span className="imenu__icon">{cmd.icon}</span>
+                  <span className="imenu__label">{cmd.label}</span>
+                  {cmd.hint && <span className="imenu__hint">{cmd.hint}</span>}
+                  <ChevronIcon dir="right" className="imenu__go h-3.5 w-3.5" />
                 </button>
               </li>
             );
           })}
         </ul>
 
-        <div className="palette__foot">
+        <div className="imenu__foot">
           <span>
             <kbd className="kbd">↑</kbd>
-            <kbd className="kbd">↓</kbd> to move
+            <kbd className="kbd">↓</kbd> Move
           </span>
           <span>
-            <kbd className="kbd">↵</kbd> to run
+            <kbd className="kbd">↵</kbd> Select
           </span>
-          <span aria-live="polite" className="palette__toast">
+          <span aria-live="polite" className="imenu__toast">
             {toast}
           </span>
         </div>

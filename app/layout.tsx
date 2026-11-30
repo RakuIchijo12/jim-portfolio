@@ -3,14 +3,24 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/app/providers";
 
-/* One sans for display and text, one mono for code, labels and the shell.
-   Both are the variable Latin cuts from Google Fonts (SIL Open Font
-   License), served from the app itself: no third-party request at runtime,
-   and builds never depend on reaching Google. */
+/* Three faces, all served from the app itself (no third-party request at
+   runtime, and builds never depend on reaching a font CDN):
+   - Archivo (SIL OFL), variable in weight and width: squeezed to 62% and set
+     at 900 it is the game-title lettering; at 100% it is the text face.
+   - Yellowtail (Apache 2.0), the neon-sign script.
+   - Geist Mono (SIL OFL), for HUD read-outs and small data labels. */
 const sans = localFont({
-  src: "./fonts/inter-latin-variable.woff2",
+  src: "./fonts/archivo-latin-variable.woff2",
   weight: "100 900",
-  variable: "--font-inter",
+  variable: "--font-archivo",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
+
+const script = localFont({
+  src: "./fonts/yellowtail-latin.woff2",
+  weight: "400",
+  variable: "--font-yellowtail",
   display: "swap",
 });
 
@@ -50,17 +60,17 @@ export const metadata: Metadata = {
   },
 };
 
-/* Paints the browser chrome to match whichever ground is showing. */
+/* Paints the browser chrome to match whichever sky is showing. */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F5F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A0B0D" },
+    { media: "(prefers-color-scheme: light)", color: "#FFF4E8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0619" },
   ],
 };
 
 /* Runs before first paint: marks that scripts run (entrance animations may
-   start hidden), restores the theme, and skips the intro when it already
-   played this session or the visitor prefers reduced motion. */
+   start hidden), restores the theme, and skips the loading screen when it
+   already played this session or the visitor prefers reduced motion. */
 const bootScript = [
   "(function(){var d=document.documentElement;d.classList.add('js');",
   "try{var t=localStorage.getItem('theme');if(t==='light')d.classList.remove('dark');else d.classList.add('dark');}catch(e){}",
@@ -74,10 +84,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`dark ${sans.variable} ${script.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        <noscript dangerouslySetInnerHTML={{ __html: "<style>.boot{display:none!important}</style>" }} />
+        <noscript dangerouslySetInnerHTML={{ __html: "<style>.load{display:none!important}</style>" }} />
       </head>
       <body>
         <Providers>{children}</Providers>

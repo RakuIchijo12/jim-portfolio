@@ -7,6 +7,8 @@ import ProjectsSection   from "./components/projects-section";
 import ExperienceSection from "./components/experience-section";
 import ContactSection    from "./components/contact-section";
 import SiteFooter        from "./components/site-footer";
+import Hud               from "./components/hud";
+import { HOME_STOPS }    from "./lib/stops";
 
 export const dynamic = "force-static";
 
@@ -26,6 +28,7 @@ export default function Home() {
       </main>
 
       <SiteFooter />
+      <Hud stops={HOME_STOPS} radar />
     </>
   );
 }

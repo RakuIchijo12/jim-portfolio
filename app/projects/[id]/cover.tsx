@@ -1,25 +1,22 @@
 "use client";
 
 import type { ProjectLook } from "@/app/lib/project-looks";
+import { pad } from "@/app/lib/project-looks";
 import { TransitionLink } from "@/app/components/motion/page-transition";
-import { BrowserBar } from "@/app/components/ui/window";
-import RollText from "@/app/components/ui/roll-text";
 import CountUp from "@/app/components/ui/count-up";
+import { PinIcon } from "@/app/components/ui/game-icons";
 import { ArrowLeftIcon, ArrowUpRightIcon } from "@/app/components/ui/icons";
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export type Fact = { k: string; n?: number; text?: string };
 
 const d = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
 
 /**
- * The case study opens like a repository page, not like the home hero: a
- * path, the name and tagline, the actions, a row of facts, and the lead
- * screen in a browser window across the full width.
+ * The case study opens as a mission briefing, not like the home hero: the
+ * mission number, the name in sunset lettering, its codename in neon, the
+ * intel counters, and the lead screen across the full width.
  */
 export default function Cover({
-  id,
   name,
   tagline,
   category,
@@ -32,7 +29,6 @@ export default function Cover({
   lead,
   play,
 }: {
-  id: string;
   name: string;
   tagline: string;
   category: string;
@@ -48,67 +44,77 @@ export default function Cover({
   const live = Boolean(link) && linkLabel !== "GitHub";
 
   return (
-    <section id="cs-cover" className="repo" data-play={play} style={{ "--proj": look.accent } as React.CSSProperties}>
-      <div aria-hidden="true" className="repo__bg" />
+    <section id="cs-cover" className="brief" data-play={play} style={{ "--proj": look.accent } as React.CSSProperties}>
+      <div aria-hidden="true" className="brief__bg">
+        <span className="brief__sun" />
+      </div>
       <div className="wrap">
-        <div className="repo__top in" style={d(0.05)}>
-          <TransitionLink href="/#projects" label="Projects" className="repo__back roll-host">
+        <div className="brief__top in" style={d(0.05)}>
+          <TransitionLink href="/#projects" label="Missions" className="brief__back">
             <ArrowLeftIcon className="h-3.5 w-3.5" />
-            <RollText text="All projects" />
+            All missions
           </TransitionLink>
-          <span className="repo__plate">
-            Project {pad(plate)} of {pad(total)}
+          <span className="brief__plate">
+            Mission {pad(plate)} <span>of {pad(total)}</span>
           </span>
         </div>
 
-        <div className="repo__grid">
+        <div className="brief__grid">
           <div>
-            <p className="repo__path in" style={d(0.1)}>
-              <span className="repo__dot" aria-hidden="true" />
-              projects / <b>{id}</b>
-              <span className="repo__badge">{live ? "Live" : "Source"}</span>
-              <span className="repo__badge repo__badge--dim">{look.part}</span>
+            <p className="brief__kicker in" style={d(0.1)}>
+              <span className="brief__dot" aria-hidden="true" />
+              Mission {pad(plate)} / {category}
+              <span className="brief__badge">{live ? "Live" : "Source"}</span>
             </p>
-            <h1 className="repo__name t-balance in" style={d(0.16)}>
-              {name}
+            <h1 className="brief__name in" style={d(0.16)}>
+              <span aria-hidden="true" className="brief__shade">
+                {name}
+              </span>
+              <span className="brief__fill">{name}</span>
             </h1>
-            <p className="repo__cat in" style={d(0.22)}>
-              {category}
+            <p aria-hidden="true" className="brief__code in" style={d(0.3)}>
+              {look.codename}
             </p>
-            <p className="repo__tagline t-pretty in" style={d(0.28)}>
+            <p className="brief__tagline t-pretty in" style={d(0.34)}>
               {tagline}
             </p>
-            <div className="repo__actions in" style={d(0.34)}>
+            <div className="brief__actions in" style={d(0.4)}>
               {link && (
-                <a href={link} target="_blank" rel="noreferrer" className="btn btn--primary roll-host">
-                  <RollText text={linkLabel} />
+                <a href={link} target="_blank" rel="noreferrer" className="btn btn--primary">
+                  {linkLabel}
                   <ArrowUpRightIcon className="h-4 w-4" />
                 </a>
               )}
-              <TransitionLink href="/#contact" label="Contact" className="btn btn--ghost roll-host">
-                <span aria-hidden="true" className="btn__led" />
-                <RollText text="Discuss a project like this" />
+              <TransitionLink href="/#contact" label="Contact" className="btn btn--ghost">
+                <span aria-hidden="true" className="btn__dot" />
+                Discuss a project like this
               </TransitionLink>
             </div>
           </div>
 
-          <dl className="repo__facts in" style={d(0.3)}>
-            {facts.map((fact) => (
-              <div key={fact.k} className="repo__fact">
-                <dt>{fact.k}</dt>
-                <dd>{fact.n !== undefined ? <CountUp value={fact.n} /> : fact.text}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="brief__intel in" style={d(0.3)}>
+            <p className="brief__intel-k">
+              <PinIcon className="h-3.5 w-3.5" />
+              {look.location}
+            </p>
+            <dl className="brief__facts">
+              {facts.map((fact) => (
+                <div key={fact.k} className="brief__fact">
+                  <dt>{fact.k}</dt>
+                  <dd>{fact.n !== undefined ? <CountUp value={fact.n} /> : fact.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
 
         {lead && (
-          <div className="repo__shot in" style={d(0.4)}>
-            <span className="win win--shot">
-              <BrowserBar link={link} />
-              <span className="repo__screen">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={lead.src} alt={lead.alt} decoding="async" fetchPriority="high" />
+          <div className="brief__shot in" style={d(0.46)}>
+            <span className="frame">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={lead.src} alt={lead.alt} decoding="async" fetchPriority="high" />
+              <span aria-hidden="true" className="frame__rec">
+                <span className="frame__dot" /> REC / {look.codename}
               </span>
             </span>
           </div>

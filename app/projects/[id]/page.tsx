@@ -29,15 +29,11 @@ export default async function ProjectCaseStudyPage(
 
   const project = projects[index];
 
-  /** Wrap around so the case studies read as a continuous set. */
+  /** Wrap around so the missions read as a continuous set. */
   const sibling = (i: number): Sibling => {
-    const p = projects[(i + projects.length) % projects.length];
-    return {
-      id: p.id,
-      name: p.name,
-      category: p.category,
-      image: (p.images.find((image) => !/logo/i.test(image.alt)) ?? p.images[0])?.src ?? null,
-    };
+    const k = (i + projects.length) % projects.length;
+    const p = projects[k];
+    return { id: p.id, name: p.name, category: p.category, n: k + 1 };
   };
 
   return (

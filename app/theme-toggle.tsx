@@ -15,7 +15,7 @@ const getSnapshot = (): Theme =>
 
 const getServerSnapshot = (): Theme => "dark";
 
-/** Sun and moon on a two-position switch. The new theme grows out of it. */
+/** The time of day: sun and moon on a two-position switch. The new sky grows out of it. */
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const isDark = theme === "dark";
@@ -30,8 +30,8 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
           y: rect.top + rect.height / 2,
         });
       }}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      title={isDark ? "Light theme" : "Dark theme"}
+      aria-label={isDark ? "Switch to day (light theme)" : "Switch to night (dark theme)"}
+      title={isDark ? "Time of day: night. Switch to day" : "Time of day: day. Switch to night"}
       className={`icon-btn theme-btn ${className}`}
       data-theme={theme}
     >

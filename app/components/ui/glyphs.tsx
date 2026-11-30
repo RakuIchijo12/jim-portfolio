@@ -1,38 +1,36 @@
 /**
- * Hardware and system glyphs for the engineer theme: the seven-segment logo
- * mark, a line icon per stack layer, a small IC, a smart-card contact chip
- * and a barcode. Flat line work in currentColor, so each one follows the
- * theme and costs a few hundred bytes.
+ * The logo mark and a line icon per stack group. The mark is drawn from the
+ * same Archivo cut as the titles (900, squeezed to 62%), converted to a
+ * path so it renders the same as the favicon, before any font has loaded.
  */
 
-/* Seven-segment "J." on a dark tile, the same mark as the favicon. */
+const J =
+  "M208 -12Q149 -12 103 7.5Q57 27 31 71.5Q5 116 5 190V242H182V200Q182 175 187 160Q192 145 211 145Q231 145 236 160Q241 175 241 200V688H424V191Q424 117 395 72Q366 27 317 7.5Q268 -12 208 -12Z";
+
+/* A slanted "J" on a sunset tile, the same mark as the favicon. The tile
+   is a CSS gradient (.mark), so no SVG ids repeat when it appears twice. */
 export function LogoMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={`mark ${className}`} aria-hidden="true">
-      <rect width="64" height="64" rx="14" fill="#0E0F12" />
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="1.5" />
-      <g transform="translate(6.35 0) skewX(-8)">
-        <g fill="#ECEEF1" fillOpacity=".1">
-          <path d="M18.1 10.3 L21.4 7 H33.1 L36.4 10.3 L33.1 13.6 H21.4 Z" />
-          <path d="M16.8 11.6 L20.1 14.9 V27.4 L16.8 30.7 L13.5 27.4 V14.9 Z" />
-          <path d="M18.1 32 L21.4 28.7 H33.1 L36.4 32 L33.1 35.3 H21.4 Z" />
+    <span className={`mark ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <g fill="#1C0A26" opacity="0.22">
+          <rect x="0" y="45" width="64" height="2" />
+          <rect x="0" y="50.5" width="64" height="2.6" />
+          <rect x="0" y="56.5" width="64" height="3.2" />
         </g>
-        <g fill="#ECEEF1">
-          <path d="M37.7 11.6 L41 14.9 V27.4 L37.7 30.7 L34.4 27.4 V14.9 Z" />
-          <path d="M37.7 33.3 L41 36.6 V49.1 L37.7 52.4 L34.4 49.1 V36.6 Z" />
-          <path d="M18.1 53.7 L21.4 50.4 H33.1 L36.4 53.7 L33.1 57 H21.4 Z" />
-          <path d="M16.8 33.3 L20.1 36.6 V49.1 L16.8 52.4 L13.5 49.1 V36.6 Z" />
+        <g transform="translate(4.5 0) skewX(-8)">
+          <path d={J} transform="translate(20.3 55) scale(0.06286 -0.06286)" fill="#FFF4FB" />
+          <path d={J} transform="translate(18.52 53.25) scale(0.06286 -0.06286)" fill="#1C0A26" />
         </g>
-      </g>
-      <circle cx="46.9" cy="52.4" r="4.4" fill="#FF8A3D" className="mark__led" />
-    </svg>
+      </svg>
+    </span>
   );
 }
 
 const line = {
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.6,
+  strokeWidth: 1.7,
   strokeLinecap: "round",
   strokeLinejoin: "round",
   viewBox: "0 0 24 24",
@@ -40,7 +38,7 @@ const line = {
 
 export type GroupId = "frontend" | "backend" | "database" | "languages" | "ai" | "tools";
 
-/** One line icon per layer of the stack. */
+/** One line icon per group of the stack. */
 export function GroupGlyph({ id, className = "h-5 w-5" }: { id: GroupId; className?: string }) {
   switch (id) {
     case "frontend":
@@ -91,69 +89,4 @@ export function GroupGlyph({ id, className = "h-5 w-5" }: { id: GroupId; classNa
         </svg>
       );
   }
-}
-
-/** A small quad-flat IC: a body, pins on all four sides, a pin-1 dot. */
-export function IcGlyph({ className = "", label = "U1" }: { className?: string; label?: string }) {
-  const pins = [0, 1, 2, 3];
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <g fill="currentColor" opacity="0.55">
-        {pins.map((i) => (
-          <g key={i}>
-            <rect x={18 + i * 8} y="4" width="3.2" height="8" rx="0.8" />
-            <rect x={18 + i * 8} y="52" width="3.2" height="8" rx="0.8" />
-            <rect x="4" y={18 + i * 8} width="8" height="3.2" rx="0.8" />
-            <rect x="52" y={18 + i * 8} width="8" height="3.2" rx="0.8" />
-          </g>
-        ))}
-      </g>
-      <rect x="12" y="12" width="40" height="40" rx="5" fill="var(--panel-3)" stroke="currentColor" strokeOpacity="0.35" />
-      <circle cx="19" cy="19" r="2" fill="var(--accent)" />
-      <text x="32" y="36" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fontWeight="600" fill="currentColor">
-        {label}
-      </text>
-    </svg>
-  );
-}
-
-/** The gold contact pad of a smart card. */
-export function EmvChip({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 44 34" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="emv-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#F4D58D" />
-          <stop offset="0.5" stopColor="#C99A3E" />
-          <stop offset="1" stopColor="#8C6420" />
-        </linearGradient>
-      </defs>
-      <rect x="0.5" y="0.5" width="43" height="33" rx="6" fill="url(#emv-gold)" stroke="#6E4E19" strokeOpacity="0.5" />
-      <g fill="none" stroke="#6E4E19" strokeOpacity="0.55" strokeWidth="1.1">
-        <path d="M0.5 12H14M0.5 22H14M30 12H43.5M30 22H43.5M22 0.5V9M22 25V33.5" />
-        <rect x="14" y="9" width="16" height="16" rx="3" />
-      </g>
-    </svg>
-  );
-}
-
-/** A barcode drawn from a string, so it is stable from build to build. */
-export function Barcode({ value, className = "" }: { value: string; className?: string }) {
-  const bars: { x: number; w: number }[] = [];
-  let x = 0;
-  for (const ch of value) {
-    const code = ch.charCodeAt(0);
-    for (let b = 0; b < 4; b++) {
-      const w = ((code >> b) & 3) + 1;
-      bars.push({ x, w });
-      x += w + (((code >> (b + 2)) & 1) + 1);
-    }
-  }
-  return (
-    <svg viewBox={`0 0 ${x} 20`} preserveAspectRatio="none" className={className} aria-hidden="true">
-      {bars.map((bar) => (
-        <rect key={bar.x} x={bar.x} y="0" width={bar.w} height="20" fill="currentColor" />
-      ))}
-    </svg>
-  );
 }

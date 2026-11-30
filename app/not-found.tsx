@@ -1,37 +1,28 @@
 import Link from "next/link";
-import { LogoMark } from "@/app/components/ui/glyphs";
+import { Palm, Skyline } from "@/app/components/ui/scene";
 
 export const metadata = {
   title: "404 | Jimuel Dave Rodado",
 };
 
-/** A missing route, answered the way a shell would. */
+/** A missing route, answered the way a game answers a wrong turn. */
 export default function NotFound() {
   return (
-    <main className="lost">
-      <div className="lost__box win">
-        <div className="win__bar">
-          <span aria-hidden="true" className="win__lights">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="win__title">jimuel@portfolio: ~</span>
-        </div>
-        <div className="win__body">
-          <LogoMark className="lost__mark" />
-          <p className="lost__code">404</p>
-          <p className="lost__line">
-            <span className="text-accent">$</span> cd ./this-page
-          </p>
-          <p className="lost__line lost__line--err">cd: no such file or directory</p>
-          <p className="lost__copy t-pretty">
-            The page you asked for does not exist, or it moved. The portfolio is one command away.
-          </p>
-          <Link href="/" className="btn btn--primary">
-            cd ~
-          </Link>
-        </div>
+    <main className="wasted">
+      <div aria-hidden="true" className="wasted__scene">
+        <Skyline className="wasted__skyline" />
+        <Palm className="wasted__palm wasted__palm--l" />
+        <Palm className="wasted__palm wasted__palm--r" />
+      </div>
+      <div className="wasted__band">
+        <p className="wasted__code">Error 404</p>
+        <h1 className="wasted__title">Wasted</h1>
+        <p className="wasted__copy t-pretty">
+          This page does not exist, or it moved. Respawn at home and pick up where you left off.
+        </p>
+        <Link href="/" className="btn btn--primary">
+          Respawn at home
+        </Link>
       </div>
     </main>
   );

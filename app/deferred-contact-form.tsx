@@ -8,26 +8,27 @@ const ContactForm = dynamic(() => import("./contact-form"), {
   ssr: false,
 });
 
-/** Mirrors the real form's metrics so nothing shifts when it hydrates. */
+/** Mirrors the real phone's metrics so nothing shifts when it hydrates. */
 function ContactFormSkeleton() {
   return (
-    <div aria-hidden="true" className="win api">
-      <div className="win__bar">
-        <span className="win__lights">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="skeleton h-3 w-36" />
-      </div>
-      <div className="win__body grid gap-5">
-        <div className="skeleton h-4 w-48" />
-        <div className="skeleton h-12 w-full" />
-        <div className="skeleton h-12 w-full" />
-        <div className="skeleton h-36 w-full" />
-        <div className="flex items-center justify-between">
-          <div className="skeleton h-3 w-28" />
-          <div className="skeleton h-11 w-44" />
+    <div aria-hidden="true" className="handset">
+      <div className="handset__screen">
+        <div className="chat__status" />
+        <div className="chat__head">
+          <span className="skeleton h-10 w-10 rounded-full" />
+          <span className="grid gap-2">
+            <span className="skeleton h-3.5 w-32" />
+            <span className="skeleton h-3 w-44" />
+          </span>
+        </div>
+        <div className="chat__log">
+          <span className="skeleton h-12 w-4/5 rounded-2xl" />
+          <span className="skeleton h-16 w-11/12 rounded-2xl" />
+        </div>
+        <div className="chat__form">
+          <span className="skeleton h-11 w-full" />
+          <span className="skeleton h-24 w-full" />
+          <span className="skeleton h-11 w-full" />
         </div>
       </div>
     </div>
@@ -56,5 +57,9 @@ export default function DeferredContactForm() {
     return () => observer.disconnect();
   }, [load]);
 
-  return <div ref={wrapperRef}>{load ? <ContactForm /> : <ContactFormSkeleton />}</div>;
+  return (
+    <div ref={wrapperRef} className="handset-at">
+      {load ? <ContactForm /> : <ContactFormSkeleton />}
+    </div>
+  );
 }

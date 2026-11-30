@@ -1,208 +1,146 @@
 "use client";
 
+import { useState } from "react";
 import { m, type Variants } from "framer-motion";
-import { aboutBio, aboutCards, experience, labNotes, totalTechnologies } from "@/app/lib/data";
+import { aboutBio, aboutCards, experience, labNotes } from "@/app/lib/data";
 import SectionHead from "@/app/components/ui/section-head";
-import { Window } from "@/app/components/ui/window";
 import { ease, Reveal } from "@/app/components/ui/reveal";
-import { Barcode, EmvChip, LogoMark } from "@/app/components/ui/glyphs";
+import { LogoMark } from "@/app/components/ui/glyphs";
+import { PinIcon } from "@/app/components/ui/game-icons";
 
-const DOMAINS = ["healthcare/", "erp/", "crm/", "hr-payroll/", "dashboards/", "iot/"];
+const TURF = ["Healthcare", "ERP", "CRM", "HR & Payroll", "Dashboards", "IoT"];
+const crew = experience.find((job) => job.current)?.company.match(/\(([^)]+)\)/)?.[1] ?? "Davao";
 
-/* Terminal output prints a line at a time once it scrolls into view. */
-const printer: Variants = {
-  hidden: {},
-  shown: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+type Look = "duty" | "off";
+
+const LOOKS: Record<Look, { src: string; width: number; height: number; alt: string; caption: string }> = {
+  duty: {
+    src: "/images/jim-studio-portrait-640.webp",
+    width: 640,
+    height: 960,
+    alt: "Studio portrait of Jimuel Dave Rodado in a brown polo against an olive backdrop",
+    caption: "On duty / Studio",
+  },
+  off: {
+    src: "/images/jim-cafe-portrait-optimized.webp",
+    width: 768,
+    height: 1154,
+    alt: "Jimuel Dave Rodado smiling with his arms crossed at a garden cafe in Davao City",
+    caption: "Off duty / Garden cafe, Davao City",
+  },
 };
 
-const printed: Variants = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.25 } },
-};
+/**
+ * The player card: the photo whole at its own 2:3, with a character switch
+ * between the studio portrait and the off-duty one. Both are real photos;
+ * the switch only cross-fades between them.
+ */
+function PlayerCard() {
+  const [look, setLook] = useState<Look>("off");
+  const [switches, setSwitches] = useState(0);
+  const switchTo = (next: Look) => {
+    if (next === look) return;
+    setLook(next);
+    setSwitches((n) => n + 1);
+  };
 
-function Prompt({ cmd }: { cmd: string }) {
   return (
-    <m.p variants={printed} className="term__cmd">
-      <span className="term__user">jimuel@davao</span>
-      <span className="term__dim">:</span>
-      <span className="term__path">~</span>
-      <span className="term__dim">$</span> {cmd}
-    </m.p>
-  );
-}
-
-function Terminal() {
-  return (
-    <Window title="jimuel@davao: ~ (zsh)" extra={<span className="term__size">120 &times; 32</span>} className="term">
-      <m.div variants={printer} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.25 }}>
-        <Prompt cmd="whoami" />
-        <m.p variants={printed} className="term__out term__out--strong">
-          Jimuel Dave Rodado
-        </m.p>
-        <m.p variants={printed} className="term__out">
-          Software Engineer <span className="term__dim">/</span> BS Computer Engineering, University of Mindanao
-        </m.p>
-
-        <Prompt cmd="cat about.md" />
-        {aboutBio.map((paragraph) => (
-          <m.p key={paragraph.slice(0, 24)} variants={printed} className="term__out term__para t-pretty">
-            {paragraph}
-          </m.p>
-        ))}
-
-        <Prompt cmd="ls ./domains" />
-        <m.p variants={printed} className="term__out term__ls">
-          {DOMAINS.map((dir) => (
-            <span key={dir}>{dir}</span>
-          ))}
-        </m.p>
-
-        <Prompt cmd="uptime" />
-        <m.p variants={printed} className="term__out">
-          up <span className="term__hi">2+ years</span>, {experience.length} roles, {totalTechnologies} tools
-          loaded, load average: healthcare, erp, iot
-        </m.p>
-
-        <m.p variants={printed} className="term__cmd">
-          <span className="term__user">jimuel@davao</span>
-          <span className="term__dim">:</span>
-          <span className="term__path">~</span>
-          <span className="term__dim">$</span> <span aria-hidden="true" className="term__caret" />
-        </m.p>
-      </m.div>
-    </Window>
-  );
-}
-
-/* The off-duty photo on an access badge: whole, at its own 2:3 ratio. */
-function Badge() {
-  return (
-    <Reveal className="badge-wrap" y={28}>
-      <figure className="badge">
-        <span aria-hidden="true" className="badge__clip" />
-        <div className="badge__card">
-          <div className="badge__head">
-            <LogoMark className="badge__mark" />
-            <span className="badge__org">
-              Access pass
-              <span>Engineering</span>
+    <Reveal className="pcard-at" y={28}>
+      <figure className="pcard">
+        <div className="pcard__top">
+          <LogoMark className="pcard__mark" />
+          <span className="pcard__who">
+            <span className="pcard__name">Jimuel Rodado</span>
+            <span className="pcard__crew">
+              Crew <b>[{crew}]</b>
             </span>
-            <span aria-hidden="true" className="badge__nfc">
-              <i />
-              <i />
-              <i />
-            </span>
-          </div>
+          </span>
+          <span className="pcard__p1">P1</span>
+        </div>
 
-          <div className="badge__photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+        <div className="pcard__photo" data-look={look}>
+          {(Object.keys(LOOKS) as Look[]).map((key) => (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
-              src="/images/jim-cafe-portrait-optimized.webp"
-              width={768}
-              height={1154}
-              alt="Jimuel Dave Rodado smiling with his arms crossed at a garden cafe in Davao City"
+              key={key}
+              src={LOOKS[key].src}
+              width={LOOKS[key].width}
+              height={LOOKS[key].height}
+              alt={LOOKS[key].alt}
+              className="pcard__img"
+              data-on={look === key}
+              aria-hidden={look === key ? undefined : true}
               loading="lazy"
               decoding="async"
             />
-          </div>
-
-          <div className="badge__body">
-            <p className="badge__name">Jimuel Dave Rodado</p>
-            <p className="badge__role">Software Engineer</p>
-            <div className="badge__row">
-              <EmvChip className="badge__chip" />
-              <dl className="badge__meta">
-                <div>
-                  <dt>ID</dt>
-                  <dd>JDR-2026</dd>
-                </div>
-                <div>
-                  <dt>Base</dt>
-                  <dd>Davao City</dd>
-                </div>
-              </dl>
-            </div>
-            <Barcode value="JDR2026" className="badge__code" />
-          </div>
+          ))}
+          {switches > 0 && <span key={switches} aria-hidden="true" className="pcard__flash" />}
         </div>
-        <figcaption className="badge__cap">Fig. 02 / Off the clock, Davao City</figcaption>
+
+        <div className="pcard__switch" role="group" aria-label="Switch character">
+          <button type="button" aria-pressed={look === "duty"} onClick={() => switchTo("duty")}>
+            On duty
+          </button>
+          <button type="button" aria-pressed={look === "off"} onClick={() => switchTo("off")}>
+            Off duty
+          </button>
+        </div>
+
+        <figcaption className="pcard__cap">
+          <PinIcon className="h-3 w-3" />
+          {LOOKS[look].caption}
+        </figcaption>
       </figure>
     </Reveal>
   );
 }
 
-const rows: Variants = {
+const bars: Variants = {
   hidden: {},
-  shown: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
+  shown: { transition: { staggerChildren: 0.14, delayChildren: 0.1 } },
 };
 
-const row: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
+const rise: Variants = {
+  hidden: { opacity: 0, y: 20 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.8, ease } },
 };
 
-/* The three facts as a component datasheet. */
-function Datasheet() {
-  return (
-    <div className="sheet">
-      <div className="sheet__head">
-        <span>Datasheet</span>
-        <span className="sheet__part">JDR-2026 / rev. B</span>
-      </div>
-      <m.dl className="sheet__rows" variants={rows} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.3 }}>
-        {aboutCards.map((card, i) => (
-          <m.div key={card.title} className="sheet__row" variants={row}>
-            <dt className="sheet__k">
-              <span className="sheet__pin">P{i + 1}</span>
-              {card.title}
-            </dt>
-            <dd className="sheet__v">
-              <span className="sheet__value">{card.value}</span>
-              <span className="sheet__copy t-pretty">{card.copy}</span>
-            </dd>
-          </m.div>
-        ))}
-      </m.dl>
-    </div>
-  );
-}
+const fill = (value: number): Variants => ({
+  hidden: { scaleX: 0 },
+  shown: { scaleX: value / 100, transition: { duration: 1.3, ease } },
+});
 
-/* The work approach as a passing test run. */
-function TestRun() {
+/* Skill bars, segmented the way a game's stats screen draws them. */
+function Skills() {
   return (
-    <Window title="npm test" className="tests" extra={<span className="tests__ok">passing</span>}>
-      <p className="tests__cmd">
-        <span className="text-accent">$</span> npm test <span className="term__dim">-- --profile=jimuel</span>
-      </p>
-      {/* The list is what scrolls into view; a bar at scaleX(0) has no area
-          for an observer to see. */}
-      <m.ul className="tests__list" initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.5 }}>
-        {labNotes.map((note, i) => (
-          <li key={note.label} className="tests__item">
-            <span className="tests__pass">PASS</span>
-            <span className="tests__name">{note.label.toLowerCase()}</span>
-            <span className="tests__bar">
-              <m.span
-                className="tests__fill"
-                variants={{
-                  hidden: { scaleX: 0 },
-                  shown: {
-                    scaleX: note.value / 100,
-                    transition: { duration: 1.3, ease, delay: 0.15 + i * 0.15 },
-                  },
-                }}
-              />
+    <div className="panel skills">
+      <p className="panel__k">Skills</p>
+      <m.ul className="skills__list" variants={bars} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.5 }}>
+        {labNotes.map((note) => (
+          <li key={note.label} className="skill">
+            <span className="skill__name">{note.label}</span>
+            <span className="skill__bar">
+              <m.span className="skill__fill" variants={fill(note.value)} />
+              <span aria-hidden="true" className="skill__ticks" />
             </span>
-            <span className="tests__n">{note.display}</span>
+            <span className="skill__n">{note.display}</span>
           </li>
         ))}
+        <li className="skill skill--special">
+          <span className="skill__name">
+            Special ability
+            <b>AI-assisted development</b>
+          </span>
+          <span className="skill__bar">
+            <m.span className="skill__fill" variants={fill(100)} />
+            <span aria-hidden="true" className="skill__shine" />
+          </span>
+          <span className="skill__note t-pretty">
+            Claude, OpenAI and Codex in the daily workflow: reviews, refactors and faster delivery.
+          </span>
+        </li>
       </m.ul>
-      <p className="tests__sum">
-        Tests: <b>{labNotes.length} passed</b>, {labNotes.length} total
-        <span className="term__dim"> / </span>
-        Time: 2+ yrs
-      </p>
-    </Window>
+    </div>
   );
 }
 
@@ -212,25 +150,47 @@ export default function AboutSection() {
       <div className="wrap">
         <SectionHead
           index="01"
-          path="about"
-          title="Engineering software for institutions that cannot afford to *fail.*"
+          kicker="Profile"
+          plain="About"
+          script="Meet the player"
+          title="Built for systems that *can't fail.*"
           lead="A software engineer trained as a computer engineer: comfortable from the database schema up to the interface, and down to the hardware when a project needs it."
         />
 
-        <div className="about">
-          <Reveal className="about__term" y={28}>
-            <Terminal />
-          </Reveal>
-          <Badge />
-        </div>
+        <div className="profile">
+          <PlayerCard />
 
-        <div className="about__specs">
-          <Reveal y={24}>
-            <Datasheet />
-          </Reveal>
-          <Reveal y={24} delay={0.1}>
-            <TestRun />
-          </Reveal>
+          <div className="profile__main">
+            <Reveal y={24}>
+              <div className="panel bio">
+                <p className="panel__k">Character bio</p>
+                {aboutBio.map((paragraph) => (
+                  <p key={paragraph.slice(0, 24)} className="bio__p t-pretty">
+                    {paragraph}
+                  </p>
+                ))}
+                <ul className="turf" aria-label="Domains">
+                  {TURF.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+
+            <m.ul className="intel" variants={bars} initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.3 }}>
+              {aboutCards.map((card) => (
+                <m.li key={card.title} className="intel__card" variants={rise}>
+                  <p className="intel__k">{card.title}</p>
+                  <p className="intel__v">{card.value}</p>
+                  <p className="intel__copy t-pretty">{card.copy}</p>
+                </m.li>
+              ))}
+            </m.ul>
+
+            <Reveal y={24} delay={0.1}>
+              <Skills />
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

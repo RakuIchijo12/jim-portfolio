@@ -3,22 +3,22 @@
 import { useRef, useState } from "react";
 import { m, useMotionValueEvent, useScroll } from "framer-motion";
 import ThemeToggle from "@/app/theme-toggle";
-import RollText from "@/app/components/ui/roll-text";
 import { ease } from "@/app/components/ui/reveal";
 import { LogoMark } from "@/app/components/ui/glyphs";
 import { TransitionLink } from "@/app/components/motion/page-transition";
 import { useIntroDone } from "@/app/components/motion/intro";
-import { SearchButton } from "@/app/components/nav-bar";
-import { openPalette } from "@/app/components/command-palette";
-import { ArrowUpRightIcon, SearchIcon } from "@/app/components/ui/icons";
+import { MenuButton, PhoneButton } from "@/app/components/nav-bar";
+import { ArrowUpRightIcon } from "@/app/components/ui/icons";
 
-/** The case study's bar: the logo, a breadcrumb path and the live link. */
+/** The mission's bar: the logo, where you are on the map, and the live link. */
 export default function CaseNav({
-  id,
+  name,
+  mission,
   link,
   linkLabel,
 }: {
-  id: string;
+  name: string;
+  mission: string;
   link: string;
   linkLabel: string;
 }) {
@@ -46,33 +46,28 @@ export default function CaseNav({
         animate={play ? { y: 0, opacity: 1 } : { y: -16, opacity: 0 }}
         transition={{ duration: 0.8, ease, delay: 0.1 }}
       >
-        <TransitionLink href="/" label="Portfolio" className="brand" aria-label="Jimuel Dave Rodado, back to the portfolio">
+        <TransitionLink href="/" label="Davao City" className="brand" aria-label="Jimuel Dave Rodado, back to the portfolio">
           <LogoMark className="brand__mark" />
         </TransitionLink>
 
         <nav aria-label="Breadcrumb" className="crumbs">
-          <TransitionLink href="/" label="Portfolio" className="crumbs__link">
-            ~
+          <TransitionLink href="/#projects" label="Missions" className="crumbs__link">
+            Missions
           </TransitionLink>
           <span aria-hidden="true" className="crumbs__sep">/</span>
-          <TransitionLink href="/#projects" label="Projects" className="crumbs__link">
-            projects
-          </TransitionLink>
-          <span aria-hidden="true" className="crumbs__sep">/</span>
+          <span className="crumbs__n">{mission}</span>
           <span className="crumbs__here" aria-current="page">
-            {id}
+            {name}
           </span>
         </nav>
 
         <div className="nav__actions">
-          <SearchButton className="hidden md:inline-flex" />
-          <button type="button" className="icon-btn md:hidden" onClick={openPalette} aria-label="Open the command palette">
-            <SearchIcon className="h-4 w-4" />
-          </button>
+          <MenuButton className="hidden md:inline-flex" />
           <ThemeToggle />
+          <PhoneButton />
           {link && (
-            <a href={link} target="_blank" rel="noreferrer" className="btn btn--primary btn--sm roll-host hidden sm:inline-flex">
-              <RollText text={linkLabel} />
+            <a href={link} target="_blank" rel="noreferrer" className="btn btn--primary btn--sm hidden sm:inline-flex">
+              {linkLabel}
               <ArrowUpRightIcon />
             </a>
           )}

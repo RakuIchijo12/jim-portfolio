@@ -1,0 +1,657 @@
+/* ==========================================================================
+   KIT: layout, type, and the small parts every section shares.
+   ========================================================================== */
+
+@layer components {
+
+.wrap {
+  width: min(100% - var(--gutter) * 2, var(--max));
+  margin-inline: auto;
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(5rem, 10vw, 8rem);
+}
+
+.section--alt {
+  background: var(--bg-2);
+  border-block: 1px solid var(--line);
+}
+
+/* Blocks below the fold skip style, layout and paint until they near the
+   screen, so the first load, a theme switch and each scroll frame only pay
+   for what is in view. The height is a stand-in until a block has rendered
+   once; RenderWarmup renders each one in idle time so the browser keeps its
+   real height and in-page jumps land true. */
+@supports (overflow-clip-margin: 1px) {
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-height: auto var(--defer-h, 1200px);
+    overflow-clip-margin: 3rem;
+  }
+}
+
+#about.defer-render      { --defer-h: 1900px; }
+#stack.defer-render      { --defer-h: 1300px; }
+#projects.defer-render   { --defer-h: 3600px; }
+#experience.defer-render { --defer-h: 1500px; }
+#contact.defer-render    { --defer-h: 1300px; }
+.footer.defer-render     { --defer-h: 760px; }
+.doc.defer-render        { --defer-h: 800px; }
+#cs-screens.defer-render { --defer-h: 2000px; }
+.pager.defer-render      { --defer-h: 340px; }
+
+/* ── Scene parts: palms, mountains and the skyline ───────────────────── */
+
+/* Base rules come first, so each place that uses a part can size it. */
+.palm {
+  display: block;
+  aspect-ratio: 320 / 600;
+  fill: var(--palm);
+}
+
+.palm svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mountains,
+.skyline {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────── */
+
+/* Game-title lettering: Archivo at its heaviest, squeezed to 62%. */
+.t-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.t-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  text-transform: none;
+}
+
+.t-label {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.t-em { color: var(--accent-text); }
+.t-balance { text-wrap: balance; }
+.t-pretty { text-wrap: pretty; }
+
+/* A highlighted word in HUD copy, like a destination in an objective. */
+.hl {
+  color: #FFC94A;
+  font-weight: 700;
+}
+
+/* A word in its own clipped box, so it can rise into view. */
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.04em 0.02em 0.1em;
+  margin: -0.04em -0.02em -0.1em;
+}
+
+.mask > span { display: inline-block; }
+
+/* Underline that wipes in from the left and out to the right. */
+.u-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.5s var(--ease-out);
+}
+
+.u-link:hover,
+.u-link:focus-visible {
+  background-position: 0% 100%;
+  background-size: 100% 1px;
+}
+
+/* Entrance: anything marked .in inside a [data-play] block waits hidden
+   until the block plays. Only when scripts run, so nothing is ever stuck. */
+.js [data-play] .in {
+  transition:
+    opacity 0.8s var(--ease-out) var(--d, 0s),
+    transform 0.9s var(--ease-out) var(--d, 0s);
+}
+
+.js [data-play="false"] .in {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* ── Small parts ──────────────────────────────────────────────────────── */
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.38rem;
+  border: 1px solid var(--line-3);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--fg-2);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: pulse-ring 2.2s var(--ease-out) infinite;
+}
+
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  background: var(--panel-3);
+  animation: skeleton-fade 1.4s ease-in-out infinite alternate;
+}
+
+.spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* The loading spinner from a game's corner: a ring with a bright arc. */
+.spinner-ring {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #FFFFFF;
+  border-right-color: #FF2E88;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+/* The logo tile: a sunset with the slanted J on it. */
+.mark {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 23%;
+  background: linear-gradient(180deg, #FFD15C 0%, #FF8A3D 38%, #FF2E88 72%, #8B2CFF 100%);
+}
+
+.mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+
+/* Rectangular, like a game menu's buttons; the primary one casts a hard
+   pink shadow and presses into it. */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 2.9rem;
+  padding: 0 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-stretch: 92%;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn--sm {
+  height: 2.4rem;
+  padding: 0 0.95rem;
+  font-size: 0.74rem;
+}
+
+.btn--primary {
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+
+.btn--primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--accent);
+}
+
+.btn--primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--accent);
+}
+
+.btn--ghost {
+  border-color: var(--line-3);
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+  color: var(--fg);
+}
+
+.btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.btn:disabled { opacity: 0.6; }
+
+.btn__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.icon-btn {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  color: var(--fg-2);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.icon-btn:hover { border-color: var(--accent); color: var(--fg); }
+
+.icon-btn--sm { width: 2.15rem; height: 2.15rem; }
+
+/* Sun and moon swap on a quarter turn. The icon shows where it takes you. */
+.theme-btn__icons {
+  position: relative;
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
+.theme-btn__icons svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.5s var(--ease-out), opacity 0.3s ease;
+}
+
+.theme-btn[data-theme="dark"] .theme-btn__moon,
+.theme-btn[data-theme="light"] .theme-btn__sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+/* ── Panels ───────────────────────────────────────────────────────────── */
+
+/* A card with a sunset strip along its top, like a game menu's header. */
+.panel {
+  position: relative;
+  padding: clamp(1.25rem, 2.6vw, 1.75rem);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 3px;
+  border-radius: 8px 8px 0 0;
+  background: var(--sunset-x);
+}
+
+.panel__k {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.panel__k::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--accent);
+  transform: skewX(-12deg);
+}
+
+/* ── Technology chips ─────────────────────────────────────────────────── */
+
+.techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.05rem;
+  padding: 0 0.75rem 0 0.3rem;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--fg-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.techs[data-size="sm"] .tech {
+  height: 1.8rem;
+  padding-right: 0.6rem;
+  font-size: 0.72rem;
+}
+
+/* Logos sit on a light tile in both themes, so dark marks stay legible. */
+.tech__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 3px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--tile-line);
+}
+
+.techs[data-size="sm"] .tech__icon { width: 1.25rem; height: 1.25rem; }
+
+.tech__icon img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.tech__txt {
+  color: #1C0A26;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ── Section heads ────────────────────────────────────────────────────── */
+
+/* "01  PROFILE / ABOUT" and a rule, like a pause-menu tab. */
+.stag {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-stretch: 105%;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stag__n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 1.65rem;
+  padding: 0 0.45rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 1rem;
+  font-stretch: 62%;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  transform: skewX(-10deg);
+}
+
+.stag__k { color: var(--fg); }
+
+.stag__plain {
+  color: var(--subtle);
+  font-weight: 600;
+}
+
+.stag__plain::before {
+  content: "/";
+  margin-right: 0.75rem;
+  color: var(--line-3);
+}
+
+.stag__rule {
+  flex: 1;
+  min-width: 2rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  transform-origin: left;
+}
+
+.stag__end {
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.shead { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+
+.shead__row {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+@media (min-width: 1024px) {
+  .shead__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.shead__script {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 0 0 -0.12em 0.15em;
+  color: var(--accent-text);
+  font-family: var(--font-script);
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1.1;
+  transform: rotate(-5deg);
+  transform-origin: left bottom;
+}
+
+.dark .shead__script {
+  color: #FFD3EA;
+  text-shadow: 0 0 6px rgba(255, 46, 136, 0.9), 0 0 22px rgba(255, 46, 136, 0.55);
+}
+
+.shead__title {
+  max-width: 14ch;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.1rem, 8.6vw, 7.25rem);
+  font-stretch: 62%;
+  font-weight: 900;
+  letter-spacing: -0.005em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+/* An emphasised word is filled with the sunset. */
+.shead__title .t-em {
+  background: var(--sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shead__lead {
+  max-width: 46ch;
+  margin-top: 1.4rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.2vw, 1.13rem);
+  line-height: 1.65;
+}
+
+.shead__aside { justify-self: start; }
+
+@media (min-width: 1024px) {
+  .shead__aside { justify-self: end; }
+}
+
+/* A big count with a label beside it, for section asides. */
+.unlock {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.unlock__n {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.85;
+}
+
+.unlock__n span {
+  color: var(--subtle);
+  font-size: 0.5em;
+}
+
+.unlock__l {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-stretch: 105%;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.unlock__l .text-subtle {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+/* ── Frames for screens ───────────────────────────────────────────────── */
+
+/* A still in a heavy dark frame with a recording tag, like footage. */
+.frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 6px solid #0B0412;
+  border-radius: 6px;
+  background: #0B0412;
+  box-shadow: 8px 8px 0 var(--accent);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.frame__rec {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 3px;
+  background: rgba(11, 4, 18, 0.8);
+  color: #FFF2FA;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.frame__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FF3B5C;
+  animation: blink 1.6s steps(1) infinite;
+}
+
+} /* end @layer components */

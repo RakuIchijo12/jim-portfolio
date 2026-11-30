@@ -6,9 +6,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 type Mode = {
   kind: "hidden" | "idle" | "link" | "label" | "text";
   label?: string;
-  /** Optional disc and text colours, for labels over strong colour fields. */
-  bg?: string;
-  fg?: string;
 };
 
 const QUERY = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
@@ -21,30 +18,29 @@ function subscribe(onChange: () => void) {
 
 const getSnapshot = () => window.matchMedia(QUERY).matches;
 
-const INTERACTIVE = "[data-cursor], a, button, [role='button'], label, input, textarea, select, summary";
+const INTERACTIVE = "[data-cursor], a, button, [role='button'], [role='tab'], label, input, textarea, select, summary";
 
 function resolve(target: EventTarget | null): Mode {
   const el = target instanceof Element ? target.closest<HTMLElement>(INTERACTIVE) : null;
   if (!el) return { kind: "idle" };
   const tag = el.getAttribute("data-cursor");
   if (tag === "none") return { kind: "hidden" };
-  if (tag) {
-    return {
-      kind: "label",
-      label: tag,
-      bg: el.getAttribute("data-cursor-bg") ?? undefined,
-      fg: el.getAttribute("data-cursor-fg") ?? undefined,
-    };
-  }
+  if (tag) return { kind: "label", label: tag };
   if (el.matches("input, textarea, select")) return { kind: "text" };
   return { kind: "link" };
 }
 
-/* Side of the bracket frame around the hotspot, per mode. */
-const SIZE = { hidden: 12, idle: 20, link: 34, label: 26, text: 12 } as const;
+/* Size of the reticle around the hotspot, per mode. */
+const SIZE = { hidden: 10, idle: 22, link: 38, label: 30, text: 10 } as const;
 
-/* The glyph after each tag's verb, like a hint in a command line. */
-const GLYPH: Record<string, string> = { open: "↗", view: "↗", zoom: "+", next: "→", prev: "←" };
+/* Over media the reticle carries a help prompt, like "[E] Start mission". */
+const PROMPT: Record<string, { key: string; text: string }> = {
+  play: { key: "E", text: "Start mission" },
+  zoom: { key: "E", text: "Inspect" },
+  open: { key: "E", text: "Open" },
+  next: { key: "→", text: "Next mission" },
+  prev: { key: "←", text: "Previous mission" },
+};
 
 /** Mouse-only follower. Touch devices and reduced motion never mount it. */
 export default function Cursor() {
@@ -67,7 +63,7 @@ function Follower() {
     root.classList.add("has-cursor");
 
     const apply = (next: Mode) => {
-      const nextKey = next.kind + (next.label ?? "") + (next.bg ?? "") + (next.fg ?? "");
+      const nextKey = next.kind + (next.label ?? "");
       if (nextKey === key.current) return;
       key.current = nextKey;
       setMode(next);
@@ -109,15 +105,12 @@ function Follower() {
 
   const isLabel = mode.kind === "label";
   const size = SIZE[mode.kind];
-  /* Viewfinder brackets around the hotspot: quiet at rest, opened out and
-     amber over a link, tight over media while the tag names the action,
-     gone over text fields where the I-beam takes over. */
-  const framed = mode.kind === "idle" || mode.kind === "link" || isLabel;
+  /* A thin aiming reticle at rest; over a link it locks on (the ring opens
+     into four brackets, hot pink); over media it tightens and a help prompt
+     names the action; over text fields the I-beam takes over. */
+  const shown = mode.kind === "idle" || mode.kind === "link" || isLabel;
   const verb = (mode.label ?? "").toLowerCase();
-  const tagStyle = {
-    ...(mode.bg ? { "--tag-bg": mode.bg } : {}),
-    ...(mode.fg ? { "--tag-fg": mode.fg } : {}),
-  } as React.CSSProperties;
+  const prompt = PROMPT[verb] ?? { key: "E", text: mode.label ?? "" };
 
   return (
     <m.div
@@ -129,27 +122,29 @@ function Follower() {
       aria-hidden="true"
     >
       <m.div
-        className="cursor__frame"
+        className="cursor__ring"
         initial={false}
-        animate={{ width: size, height: size, opacity: framed ? 1 : 0 }}
+        animate={{ width: size, height: size, opacity: shown ? 1 : 0 }}
         transition={{ type: "spring", stiffness: 420, damping: 32, mass: 0.5 }}
-      />
-      {/* Over media the native pointer is hidden, so a pixel marks the spot. */}
+      >
+        <i />
+        <i />
+        <i />
+        <i />
+      </m.div>
       <span className="cursor__dot" />
       <AnimatePresence>
         {isLabel && (
           <m.span
             key={verb}
             className="cursor__tag"
-            style={tagStyle}
             initial={{ opacity: 0, x: -6, scale: 0.92 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: -4, scale: 0.95 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
           >
-            <span className="cursor__prompt">$</span>
-            {verb}
-            {GLYPH[verb] && <span className="cursor__glyph">{GLYPH[verb]}</span>}
+            <kbd className="kbd cursor__key">{prompt.key}</kbd>
+            {prompt.text}
           </m.span>
         )}
       </AnimatePresence>

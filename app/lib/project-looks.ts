@@ -1,8 +1,8 @@
 /**
- * Each project's identity, shared by the home list, the case study and the
- * pager so a project looks the same wherever it appears: one hue for its
- * status lights, a part label like a line on a bill of materials, and the
- * path its data takes from the source to the screen.
+ * Each project as a mission, shared by the home list, the cover collage,
+ * the case study and the pager, so a project looks the same wherever it
+ * appears: one hue, a codename, where it happened, a small cover image and
+ * the route its data takes from the source to the screen.
  */
 export type FlowNode = {
   /** What sits at this stage. */
@@ -12,18 +12,24 @@ export type FlowNode = {
 };
 
 export type ProjectLook = {
-  /** Identity hue for dots, rails and highlights. Decorative only. */
+  /** Identity hue for tags, rails and highlights. Decorative only. */
   accent: string;
-  /** The part, named like a line on a bill of materials. */
-  part: string;
+  /** The mission's codename, set in the neon script. */
+  codename: string;
+  /** Where the mission took place. */
+  location: string;
+  /** A 1200px cover made from one of the project's screens. */
+  thumb: string;
   /** Source to screen, in order. */
   flow: FlowNode[];
 };
 
 export const PROJECT_LOOKS: Record<string, ProjectLook> = {
   obsentry: {
-    accent: "#5AA9FF",
-    part: "ANT1 / GPS antenna",
+    accent: "#4CB8FF",
+    codename: "Tail the Fleet",
+    location: "University of Mindanao",
+    thumb: "/projects/obsentry/thumb.webp",
     flow: [
       { label: "GPS, gas and RFID", layer: "sensors" },
       { label: "Arduino", layer: "firmware" },
@@ -34,8 +40,10 @@ export const PROJECT_LOOKS: Record<string, ProjectLook> = {
     ],
   },
   eingress: {
-    accent: "#F2B84B",
-    part: "RF1 / RFID keycard",
+    accent: "#FFC23D",
+    codename: "The Door Job",
+    location: "Davao City",
+    thumb: "/projects/eingress/thumb.webp",
     flow: [
       { label: "Door lock", layer: "device" },
       { label: "NestJS REST API", layer: "server" },
@@ -44,8 +52,10 @@ export const PROJECT_LOOKS: Record<string, ProjectLook> = {
     ],
   },
   "velora-motors": {
-    accent: "#FF5A4E",
-    part: "U1 / Processor",
+    accent: "#FF4D5A",
+    codename: "Red Line",
+    location: "Davao City",
+    thumb: "/projects/velora-motors/thumb.webp",
     flow: [
       { label: "Angular storefront", layer: "client" },
       { label: "Angular back office", layer: "client" },
@@ -55,8 +65,10 @@ export const PROJECT_LOOKS: Record<string, ProjectLook> = {
     ],
   },
   "marrea-erp": {
-    accent: "#C8A26B",
-    part: "SRV1 / Server rack",
+    accent: "#B07CFF",
+    codename: "Property Empire",
+    location: "Agusan del Sur",
+    thumb: "/projects/marrea-erp/thumb.webp",
     flow: [
       { label: "Filament admin", layer: "client" },
       { label: "Livewire + Alpine.js", layer: "interface" },
@@ -67,8 +79,10 @@ export const PROJECT_LOOKS: Record<string, ProjectLook> = {
 };
 
 const FALLBACK: ProjectLook = {
-  accent: "#FF8A3D",
-  part: "U1 / Processor",
+  accent: "#FF2E88",
+  codename: "Side Job",
+  location: "Davao City",
+  thumb: "",
   flow: [],
 };
 
@@ -89,12 +103,5 @@ export function displayUrl(link: string) {
   }
 }
 
-/** A short, stable commit-style hash for any string (FNV-1a, 7 hex digits). */
-export function shortHash(input: string) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16).padStart(8, "0").slice(0, 7);
-}
+/** "01", "02": mission numbers and counters. */
+export const pad = (n: number) => String(n).padStart(2, "0");

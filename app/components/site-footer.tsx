@@ -2,98 +2,129 @@
 
 import { navLinks, resumeHref, socialLinks } from "@/app/lib/data";
 import CurrentYear from "@/app/current-year";
-import RollText from "@/app/components/ui/roll-text";
 import LocalTime from "@/app/components/ui/local-time";
 import { LogoMark } from "@/app/components/ui/glyphs";
+import { Palm, Skyline } from "@/app/components/ui/scene";
+import { CHEATS } from "@/app/components/cheats";
 import { scrollToTarget } from "@/app/components/motion/smooth-scroll";
 import { TransitionLink } from "@/app/components/motion/page-transition";
-import { ArrowUpIcon, ArrowUpRightIcon, BranchIcon, CheckIcon } from "@/app/components/ui/icons";
+import { useShortcutLabel } from "@/app/components/command-palette";
+import { ArrowUpIcon, ArrowUpRightIcon } from "@/app/components/ui/icons";
 
 const sections = navLinks.filter((link) => link.href !== "#home");
 
 /**
- * Links, a large wordmark, and an editor status bar along the very bottom:
- * branch, problems, the stack this site is built on and the local time.
+ * The end of the map: the skyline and two palms against the last light,
+ * the links, the cheat sheet, and a control-hint bar along the very bottom
+ * like the one under a game's pause menu.
  */
 export default function SiteFooter() {
+  const shortcut = useShortcutLabel();
+
   return (
     <footer className="footer defer-render">
-      <div className="wrap">
-        <div className="footer__grid">
-          <div className="footer__brand">
-            <LogoMark className="footer__mark" />
-            <p className="footer__pitch t-balance">
-              Have something worth <span className="t-em">building?</span>
-            </p>
-            {/* Into the home page: they scroll there, and from a case
-                study they play the panel first. */}
-            <TransitionLink href="/#contact" label="Contact" className="btn btn--primary roll-host">
-              <span aria-hidden="true" className="btn__led" />
-              <RollText text="Start a conversation" />
-            </TransitionLink>
-          </div>
+      <div aria-hidden="true" className="footer__sky">
+        <span className="footer__sun" />
+        <Skyline className="footer__skyline" />
+        <Palm className="footer__palm footer__palm--l" />
+        <Palm className="footer__palm footer__palm--r" />
+      </div>
 
-          <nav aria-label="Footer" className="footer__col">
-            <p className="footer__k">Index</p>
-            <ul>
-              {sections.map((link, i) => (
-                <li key={link.href}>
-                  <TransitionLink href={`/${link.href}`} label={link.label} className="footer__link roll-host">
-                    <span className="footer__n">{String(i + 1).padStart(2, "0")}</span>
-                    <RollText text={link.label} />
-                  </TransitionLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+      <div className="footer__body">
+        <div className="wrap">
+          <div className="footer__grid">
+            <div className="footer__brand">
+              <LogoMark className="footer__mark" />
+              <p className="footer__pitch t-balance">
+                Ready for the <span className="t-em">next mission?</span>
+              </p>
+              {/* Into the home page: they scroll there, and from a case
+                  study they play the route card first. */}
+              <TransitionLink href="/#contact" label="Contact" className="btn btn--primary">
+                <span aria-hidden="true" className="btn__dot" />
+                Start a conversation
+              </TransitionLink>
+            </div>
 
-          <div className="footer__col">
-            <p className="footer__k">Elsewhere</p>
-            <ul>
-              {socialLinks.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    target={link.icon === "mail" ? undefined : "_blank"}
-                    rel={link.icon === "mail" ? undefined : "noreferrer"}
-                    className="footer__link roll-host"
-                  >
-                    <RollText text={link.label} />
+            <nav aria-label="Footer" className="footer__col">
+              <p className="footer__k">Fast travel</p>
+              <ul>
+                {sections.map((link) => (
+                  <li key={link.href}>
+                    <TransitionLink href={`/${link.href}`} label={link.label} className="footer__link">
+                      {link.label}
+                      {link.plain !== link.label && <span className="footer__plain">{link.plain}</span>}
+                    </TransitionLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="footer__col">
+              <p className="footer__k">Contacts</p>
+              <ul>
+                {socialLinks.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target={link.icon === "mail" ? undefined : "_blank"}
+                      rel={link.icon === "mail" ? undefined : "noreferrer"}
+                      className="footer__link"
+                    >
+                      {link.label}
+                      <ArrowUpRightIcon className="h-3 w-3 opacity-60" />
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a href={resumeHref} target="_blank" rel="noreferrer" className="footer__link">
+                    Résumé
                     <ArrowUpRightIcon className="h-3 w-3 opacity-60" />
                   </a>
                 </li>
-              ))}
-              <li>
-                <a href={resumeHref} target="_blank" rel="noreferrer" className="footer__link roll-host">
-                  <RollText text="Résumé" />
-                  <ArrowUpRightIcon className="h-3 w-3 opacity-60" />
-                </a>
-              </li>
-            </ul>
+              </ul>
+            </div>
+
+            <div className="footer__col">
+              <p className="footer__k">Cheat codes</p>
+              <ul className="cheats">
+                {CHEATS.map((cheat) => (
+                  <li key={cheat.code}>
+                    <code className="cheats__code">{cheat.code}</code>
+                    <span className="cheats__fx">{cheat.effect}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="cheats__how">Type one anywhere on the page.</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="statusbar">
-        <div className="wrap statusbar__in">
-          <span className="statusbar__item statusbar__item--accent">
-            <BranchIcon className="h-3.5 w-3.5" /> main
-          </span>
-          <span className="statusbar__item">
-            <CheckIcon className="h-3.5 w-3.5" /> 0 problems
-          </span>
-          <span className="statusbar__item hidden md:inline-flex">Next.js / TypeScript / Framer Motion</span>
-          <span className="statusbar__item hidden sm:inline-flex">
-            <LocalTime prefix="Davao" />
-          </span>
-          <span className="statusbar__item statusbar__push">
-            &copy; <CurrentYear /> Jimuel Dave Rodado
-          </span>
-          <button type="button" onClick={() => scrollToTarget(0)} className="statusbar__item statusbar__top">
-            <ArrowUpIcon className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Back to top</span>
-            <span className="sr-only sm:hidden">Back to top</span>
-          </button>
+        <div className="hints">
+          <div className="wrap hints__in">
+            <span className="hints__item">
+              <kbd className="kbd">{shortcut}</kbd> Menu
+            </span>
+            <span className="hints__item hidden sm:inline-flex">
+              <kbd className="kbd">/</kbd> Search
+            </span>
+            <span className="hints__item hidden md:inline-flex">
+              <kbd className="kbd">Esc</kbd> Close
+            </span>
+            <span className="hints__item hidden lg:inline-flex">
+              <LocalTime prefix="Davao" />
+            </span>
+            <span className="hints__item hints__push">
+              &copy; <CurrentYear /> Jimuel Dave Rodado
+            </span>
+            <button type="button" onClick={() => scrollToTarget(0)} className="hints__item hints__top">
+              <kbd className="kbd">
+                <ArrowUpIcon className="h-3 w-3" />
+              </kbd>
+              <span className="hidden sm:inline">Back to top</span>
+              <span className="sr-only sm:hidden">Back to top</span>
+            </button>
+          </div>
         </div>
       </div>
     </footer>
