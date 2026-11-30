@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- A flamingo-pink arrow with a white rim and a hard shadow; the tip, at 4 3, is the hotspot. -->
+  <path d="M4 3 L4 24.5 L9.7 19.1 L13.5 27.6 L17.4 25.9 L13.7 17.6 L21.2 17.6 Z" fill="#11061D" fill-opacity="0.45" transform="translate(1.6 1.6)"/>
+  <path d="M4 3 L4 24.5 L9.7 19.1 L13.5 27.6 L17.4 25.9 L13.7 17.6 L21.2 17.6 Z" fill="#FF2E88" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6.3 8 V18.8 L9.2 16.1" fill="none" stroke="#FFD15C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
