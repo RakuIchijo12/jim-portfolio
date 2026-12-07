@@ -2,6 +2,7 @@
 
 import type { ProjectLook } from "@/app/lib/project-looks";
 import { pad } from "@/app/lib/project-looks";
+import { startMissionDraft } from "@/app/lib/game";
 import { TransitionLink } from "@/app/components/motion/page-transition";
 import CountUp from "@/app/components/ui/count-up";
 import { PinIcon } from "@/app/components/ui/game-icons";
@@ -85,7 +86,12 @@ export default function Cover({
                   <ArrowUpRightIcon className="h-4 w-4" />
                 </a>
               )}
-              <TransitionLink href="/#contact" label="Contact" className="btn btn--ghost">
+              <TransitionLink
+                href="/#contact"
+                label="Contact"
+                className="btn btn--ghost"
+                onClick={() => startMissionDraft(name)}
+              >
                 <span aria-hidden="true" className="btn__dot" />
                 Discuss a project like this
               </TransitionLink>

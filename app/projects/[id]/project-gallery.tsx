@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { m, useInView, type Variants } from "framer-motion";
 import type { projects } from "@/app/lib/data";
 import { lookFor, pad } from "@/app/lib/project-looks";
-import { discover, showHelp } from "@/app/lib/game";
+import { discover, showHelp, startMissionDraft } from "@/app/lib/game";
 import { missionStops } from "@/app/lib/stops";
 import { useIntroDone } from "@/app/components/motion/intro";
 import { TransitionLink } from "@/app/components/motion/page-transition";
@@ -107,7 +107,12 @@ function Finale({ project, index }: { project: Project; index: number }) {
         </div>
       </dl>
       <div className="finale__actions">
-        <TransitionLink href="/#contact" label="Contact" className="btn btn--primary">
+        <TransitionLink
+          href="/#contact"
+          label="Contact"
+          className="btn btn--primary"
+          onClick={() => startMissionDraft(project.name)}
+        >
           Discuss a project like this
           <ArrowRightIcon className="h-4 w-4" />
         </TransitionLink>

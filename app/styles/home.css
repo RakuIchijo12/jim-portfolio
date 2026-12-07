@@ -2156,6 +2156,73 @@ textarea.chat__in {
   border-top: 1px solid var(--line);
 }
 
+/* Quick replies above the composer, the way a messaging app suggests
+   them: one row that scrolls sideways when it runs out of room. */
+.chat__quick {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 -0.8rem;
+  padding: 0 0.8rem 0.1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chat__quick::-webkit-scrollbar { display: none; }
+
+.chat__chip {
+  flex-shrink: 0;
+  height: 1.85rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--accent-line);
+  border-radius: 99px;
+  color: var(--accent-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.chat__chip:hover { background: var(--accent-soft); }
+
+.chat__chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.chat__k {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* What the message is about, as it will read in the email's subject. */
+.chat__re {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent-text);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.chat__field--msg { position: relative; }
+
+/* A ring that lights once when a started message lands, after the page
+   has scrolled down to the phone. */
+.chat__flash {
+  position: absolute;
+  inset: 1.05rem 0 0;
+  border-radius: 0.9rem;
+  box-shadow: 0 0 0 3px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: flash-out 1.6s ease-out 1s;
+}
+
 @media (max-width: 380px) {
   .chat__row { grid-template-columns: 1fr; }
 }

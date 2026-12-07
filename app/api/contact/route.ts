@@ -9,6 +9,8 @@ type ContactPayload = {
   body?: unknown;
   email?: unknown;
   name?: unknown;
+  /** What the message is about: a contract or a quick reply. Optional. */
+  topic?: unknown;
 };
 
 function isText(value: unknown): value is string {
@@ -66,6 +68,8 @@ export async function POST(request: Request) {
   const name = payload.name.trim().slice(0, 120);
   const email = payload.email.trim().slice(0, 254);
   const body = payload.body.trim().slice(0, 4000);
+  // One line, so it cannot add headers to the subject.
+  const topic = isText(payload.topic) ? payload.topic.replace(/\s+/g, " ").trim().slice(0, 80) : "";
 
   if (!isEmail(email)) {
     return Response.json(
@@ -89,6 +93,7 @@ export async function POST(request: Request) {
     "",
     `Name: ${name}`,
     `Email: ${email}`,
+    ...(topic ? [`Topic: ${topic}`] : []),
     "",
     "Message:",
     body,
@@ -105,6 +110,7 @@ export async function POST(request: Request) {
           <p style="margin: 0 0 16px;">A new message was sent from your portfolio contact form.</p>
           <p style="margin: 0 0 8px;"><strong>Name:</strong> ${escapeHtml(name)}</p>
           <p style="margin: 0 0 8px;"><strong>Email:</strong> ${escapeHtml(email)}</p>
+          ${topic ? `<p style="margin: 0 0 8px;"><strong>Topic:</strong> ${escapeHtml(topic)}</p>` : ""}
           <p style="margin: 16px 0 8px;"><strong>Message:</strong></p>
           <div style="white-space: normal;">${escapedBody}</div>
         </div>
@@ -113,7 +119,7 @@ export async function POST(request: Request) {
         address: email,
         name,
       },
-      subject: `Portfolio inquiry from ${name}`,
+      subject: topic ? `Portfolio inquiry from ${name}: ${topic}` : `Portfolio inquiry from ${name}`,
       text,
       to: toEmail,
     });

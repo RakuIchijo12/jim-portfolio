@@ -377,3 +377,22 @@ export const experience = [
     ],
   },
 ] as const;
+
+/** Ways to start a message on the phone, offered as quick-reply chips. */
+export const quickReplies = [
+  {
+    topic: "Hiring for a role",
+    label: "Hiring for a role",
+    body: "Hi Jimuel! I'm hiring for a role and I'd like to talk. The role: ",
+  },
+  {
+    topic: "New project",
+    label: "I have a project",
+    body: "Hi Jimuel! I have a project in mind and I'd like your help building it. The idea: ",
+  },
+  {
+    topic: "Fix an existing system",
+    label: "Fix an old system",
+    body: "Hi Jimuel! We have a system that needs fixing or updating. What's going on: ",
+  },
+] as const;

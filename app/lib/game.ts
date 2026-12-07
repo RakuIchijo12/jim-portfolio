@@ -114,6 +114,32 @@ export const phoneStore = createStore(false);
 export const openPhone = () => phoneStore.set(true);
 export const closePhone = () => phoneStore.set(false);
 
+/* ── A message started elsewhere ──────────────────────────────────────── */
+
+/**
+ * A text the visitor began somewhere else on the page (a contract card, the
+ * plan board): the phone picks it up the next time it renders, so the
+ * message is already half written when they get there.
+ */
+export type Draft = { id: number; topic: string; body: string };
+
+export const draftStore = createStore<Draft | null>(null);
+let draftId = 0;
+
+export function startDraft(topic: string, body: string) {
+  draftStore.set({ id: ++draftId, topic, body });
+}
+
+export const clearDraft = () => draftStore.set(null);
+
+/** A message about one of the missions, started from its case study. */
+export function startMissionDraft(name: string) {
+  startDraft(
+    `Something like ${name}`,
+    `Hi Jimuel! I just read about ${name} and I'd like to build something like it. Here's what we need: `,
+  );
+}
+
 /* ── HUD on or off ────────────────────────────────────────────────────── */
 
 /* For visitors who would rather just read: hides the minimap, the cash,
