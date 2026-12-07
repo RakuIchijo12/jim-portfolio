@@ -14,26 +14,42 @@ export function useLenis() {
 
 const expoOut = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
+/**
+ * The scroll position that puts an element at the top of the page, under
+ * the nav (the root's scroll padding) and its own scroll margin. It is read
+ * from the window itself, so a scroll Lenis has not heard about yet (focus,
+ * find in page) cannot throw the landing off.
+ */
+function topOf(target: string | HTMLElement) {
+  const el =
+    typeof target !== "string"
+      ? target
+      : target.startsWith("#")
+        ? document.getElementById(target.slice(1))
+        : document.querySelector<HTMLElement>(target);
+  if (!el) return null;
+  const margin = Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const padding = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  return el.getBoundingClientRect().top + window.scrollY - margin - padding;
+}
+
 /** Scroll to an element, selector or offset, eased by Lenis when it is running. */
 export function scrollToTarget(
   target: string | number | HTMLElement,
   { offset = 0, immediate = false }: { offset?: number; immediate?: boolean } = {},
 ) {
+  const at = typeof target === "number" ? target : topOf(target);
+  if (at === null) return;
+  const top = Math.max(0, at + offset);
+
   const lenis = lenisStore.get();
   if (lenis) {
-    lenis.scrollTo(target, { offset, immediate, duration: 1.6, easing: expoOut, force: true });
+    lenis.scrollTo(top, { immediate, duration: 1.6, easing: expoOut, force: true });
     return;
   }
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const behavior: ScrollBehavior = immediate || reduce ? "auto" : "smooth";
-  if (typeof target === "number") {
-    window.scrollTo({ top: target, behavior });
-    return;
-  }
-  const el = typeof target === "string" ? document.querySelector<HTMLElement>(target) : target;
-  if (!el) return;
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior });
+  window.scrollTo({ top, behavior: immediate || reduce ? "auto" : "smooth" });
 }
 
 /**
