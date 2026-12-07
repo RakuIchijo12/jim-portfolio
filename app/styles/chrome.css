@@ -51,6 +51,12 @@
   .brand__text { display: flex; }
 }
 
+/* From a tablet to a small laptop the six tabs need the room, so the
+   home bar keeps only the brand's mark. */
+@media (min-width: 1024px) and (max-width: 1169.98px) {
+  .brand:has(+ .tabs) .brand__text { display: none; }
+}
+
 .brand__name {
   font-family: var(--font-display);
   font-size: 1.3rem;
@@ -84,7 +90,7 @@
 
 .tab {
   height: 2.25rem;
-  padding: 0 1.05rem;
+  padding: 0 0.85rem;
   border-radius: 2px;
   background: color-mix(in srgb, var(--fg) 7%, transparent);
   color: var(--fg-2);
@@ -125,10 +131,14 @@
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
-@media (min-width: 1280px) {
+/* The clock only where the bar has room for it, and there it takes the
+   shortcut's place in the menu button (the footer still teaches it). */
+@media (min-width: 1440px) {
   .nav__clock { display: inline; }
+  .nav__clock + .menu-btn .kbd { display: none; }
 }
 
 .menu-btn {
@@ -982,11 +992,12 @@
   background: linear-gradient(180deg, var(--bg) 0%, var(--sky-3) 48%, var(--sky-4) 76%, var(--sky-5) 100%);
 }
 
+/* Sized to the sky's height, so the whole disc clears the top edge. */
 .footer__sun {
   position: absolute;
   bottom: -38%;
   left: 50%;
-  width: clamp(12rem, 30vw, 22rem);
+  width: clamp(10rem, 22vw, 17rem);
   aspect-ratio: 1;
   border-radius: 50%;
   background: linear-gradient(180deg, var(--sun-a) 0%, var(--sun-b) 50%, var(--sun-c) 100%);
