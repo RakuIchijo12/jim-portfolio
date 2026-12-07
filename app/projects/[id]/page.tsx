@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { projects } from "@/app/lib/data";
+import { lookFor, pad } from "@/app/lib/project-looks";
 import ProjectView, { type Sibling } from "./project-gallery";
 import SiteFooter from "@/app/components/site-footer";
 
@@ -12,11 +13,37 @@ export async function generateMetadata(
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Metadata> {
   const { id } = await params;
-  const project = projects.find((p) => p.id === id);
-  if (!project) return {};
+  const index = projects.findIndex((p) => p.id === id);
+  if (index === -1) return {};
+  const project = projects[index];
+  const title = `${project.name} Case Study | Jimuel Dave Rodado`;
+  const share = `Mission ${pad(index + 1)}: ${project.tagline}.`;
+  // The mission's own card, made by scripts/og-images.mjs.
+  const image = {
+    url: `/og/${project.id}.jpg`,
+    width: 1200,
+    height: 630,
+    alt: `${project.name}, "${lookFor(project.id).codename}": a ${project.category.toLowerCase()} case study by Jimuel Dave Rodado`,
+  };
   return {
-    title: `${project.name} Case Study | Jimuel Dave Rodado`,
+    title,
     description: project.overview,
+    alternates: { canonical: `/projects/${project.id}` },
+    openGraph: {
+      title,
+      description: share,
+      url: `/projects/${project.id}`,
+      type: "article",
+      locale: "en_PH",
+      siteName: "Jimuel Dave Rodado",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: share,
+      images: [image],
+    },
   };
 }
 

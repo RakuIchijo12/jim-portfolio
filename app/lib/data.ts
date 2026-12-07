@@ -2,6 +2,9 @@ export const contactEmail = "rjimueldave12@gmail.com";
 export const contactPhone  = "+63 976 317 0755";
 export const resumeHref    = "/resume/Rodado-Resume-2026.pdf";
 
+/** The production address, for share cards, the sitemap and canonical links. */
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://jimuel-rdd.vercel.app";
+
 export const socialLinks = [
   { href: "https://www.linkedin.com/in/jimuel-dave-rodado-1731b9182/", label: "LinkedIn",  icon: "linkedin"  },
   { href: "https://github.com/RakuIchijo12",                           label: "GitHub",    icon: "github"    },

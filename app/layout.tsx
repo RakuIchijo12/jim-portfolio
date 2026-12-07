@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/app/providers";
+import { siteUrl } from "@/app/lib/data";
 
 /* Three faces, all served from the app itself (no third-party request at
    runtime, and builds never depend on reaching a font CDN):
@@ -31,10 +32,27 @@ const mono = localFont({
   display: "swap",
 });
 
+const shareTitle = "Jimuel Dave Rodado | Software Engineer";
+const shareDescription =
+  "Enterprise software for healthcare and operations teams: hospital management systems, ERP platforms, and mission-critical applications.";
+
+/* The card a link shows when it is shared: the title screen, made from the
+   site's own parts by scripts/og-images.mjs. */
+const shareImage = {
+  url: "/og/home.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Jimuel Dave Rodado, Software Engineer and Computer Engineer in Davao City, on the title screen of his portfolio",
+};
+
 export const metadata: Metadata = {
-  title: "Jimuel Dave Rodado | Software Engineer",
+  metadataBase: new URL(siteUrl),
+  title: shareTitle,
   description:
     "Portfolio of Jimuel Dave Rodado, Software Engineer with a Computer Engineering background, building healthcare, ERP and operational systems with Laravel, FilamentPHP, React, Next.js and TypeScript.",
+  applicationName: "Jimuel Dave Rodado",
+  authors: [{ name: "Jimuel Dave Rodado", url: siteUrl }],
+  creator: "Jimuel Dave Rodado",
   // No `icons` override: app/icon.svg and app/apple-icon.png are picked up by
   // the file convention, which emits type/sizes and a content hash for cache busting.
   keywords: [
@@ -51,12 +69,19 @@ export const metadata: Metadata = {
     "Davao Philippines",
   ],
   openGraph: {
-    title: "Jimuel Dave Rodado | Software Engineer",
-    description:
-      "Enterprise software for healthcare and operations teams: hospital management systems, ERP platforms, and mission-critical applications.",
+    title: shareTitle,
+    description: shareDescription,
+    url: "/",
     type: "website",
     locale: "en_PH",
     siteName: "Jimuel Dave Rodado",
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: shareTitle,
+    description: shareDescription,
+    images: [shareImage],
   },
 };
 
