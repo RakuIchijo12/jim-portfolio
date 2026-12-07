@@ -54,6 +54,7 @@ const BLIP_FOR: Record<string, BlipKind> = {
   "#stack": "arsenal",
   "#projects": "missions",
   "#experience": "career",
+  "#services": "contract",
   "#contact": "contact",
 };
 

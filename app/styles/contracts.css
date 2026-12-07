@@ -1,0 +1,586 @@
+/* ==========================================================================
+   CONTRACTS: the services as a board of open jobs, and the heist board
+   that shows how a job runs.
+   ========================================================================== */
+
+@layer components {
+
+/* ── Contract cards ───────────────────────────────────────────────────── */
+
+.jobs {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1100px) {
+  .jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Phones swipe through the board instead of scrolling past six tall
+   cards; the next card peeks in from the edge to say there is more. */
+@media (max-width: 719px) {
+  .jobs {
+    grid-auto-columns: min(86%, 22rem);
+    grid-auto-flow: column;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.5rem var(--gutter) 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .jobs::-webkit-scrollbar { display: none; }
+  .jobs > li { scroll-snap-align: start; }
+}
+
+.job {
+  --job-ink: color-mix(in srgb, var(--job) 58%, #1C0A26);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.35rem 1.3rem 1.25rem;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    border-color 0.25s ease;
+}
+
+.dark .job { --job-ink: var(--job); }
+
+/* The contract's colour along the top, like a job card's header. */
+.job::before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 4px;
+  border-radius: 8px 8px 0 0;
+  background: var(--job);
+}
+
+@media (hover: hover) {
+  .job:hover {
+    border-color: color-mix(in srgb, var(--job) 60%, transparent);
+    box-shadow: 8px 8px 0 var(--job);
+    transform: translate(-3px, -3px);
+  }
+}
+
+.job__top {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.job__n {
+  display: inline-grid;
+  height: 1.6rem;
+  place-items: center;
+  padding: 0 0.5rem;
+  background: var(--job);
+  color: #11061D;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-stretch: 62%;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  transform: skewX(-10deg);
+}
+
+.job__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-stretch: 105%;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.job__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--job);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--job) 24%, transparent);
+}
+
+.job__glyph {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  flex-shrink: 0;
+  place-items: center;
+  margin-left: auto;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--job) 15%, transparent);
+  color: var(--job-ink);
+  transition: transform 0.4s var(--ease-out);
+}
+
+.job:hover .job__glyph { transform: rotate(-8deg) scale(1.06); }
+
+/* The codename in neon, each contract in its own colour after dark. */
+.job__code {
+  width: fit-content;
+  margin-top: 1.15rem;
+  color: var(--job-ink);
+  font-family: var(--font-script);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  rotate: -3deg;
+  transform-origin: left bottom;
+}
+
+.dark .job__code {
+  color: color-mix(in srgb, var(--job) 32%, #FFFFFF);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--job) 80%, transparent);
+}
+
+.job__title {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.4vw, 2.1rem);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.job__pitch {
+  margin-top: 0.7rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.job__k {
+  margin-top: 1.15rem;
+  color: var(--subtle);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.job__gets {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job__gets li {
+  display: flex;
+  gap: 0.55rem;
+  color: var(--fg-2);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+.job__tick {
+  display: grid;
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  place-items: center;
+  margin-top: 0.13rem;
+  border-radius: 2px;
+  background: var(--job);
+  color: #11061D;
+}
+
+/* Proof: dark HUD chips, the same as a mission's payout boxes. */
+.job__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.job__chip {
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.7rem 0 0.55rem;
+  border-left: 3px solid var(--chip, var(--job));
+  border-radius: 2px;
+  background: var(--hud);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, translate 0.25s var(--ease-out);
+}
+
+.job__chip svg { color: var(--chip, var(--job)); }
+
+.job__chip:hover {
+  background: #2A1B46;
+  translate: 2px 0;
+}
+
+.job__chip-k {
+  color: var(--hud-dim);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Stack and the button sit on the bottom edge, level across a row. */
+.job__foot {
+  display: grid;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.2rem;
+}
+
+.job__take {
+  display: flex;
+  height: 2.8rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0 1rem;
+  border: 2px solid var(--line-3);
+  border-radius: 4px;
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-stretch: 92%;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.job__take svg { transition: transform 0.3s var(--ease-out); }
+
+.job__take:hover,
+.job__take:focus-visible {
+  border-color: var(--job);
+  background: var(--job);
+  color: #11061D;
+}
+
+.job__take:hover svg { transform: translateX(4px); }
+
+/* ── The heist board ──────────────────────────────────────────────────── */
+
+.plan-at { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+
+/* A dark pinboard in both times of day, so the paper cards read as paper. */
+.plan {
+  --bg: #0E0619;
+  --fg: #FFF2FA;
+  --fg-2: #EBDCF2;
+  --muted: #BAA6CB;
+  --subtle: #9682AB;
+  --line: rgba(255, 214, 240, 0.09);
+  --line-2: rgba(255, 214, 240, 0.15);
+  --line-3: rgba(255, 214, 240, 0.3);
+  --accent-text: #FF62A8;
+  position: relative;
+  padding: clamp(1.4rem, 3.5vw, 2.6rem);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle, rgba(255, 214, 240, 0.1) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #1C0E31 0%, #110720 100%);
+  box-shadow: 12px 12px 0 var(--accent);
+  color: var(--fg);
+}
+
+.plan__head {
+  display: grid;
+  align-items: end;
+  gap: 1rem 2.5rem;
+}
+
+@media (min-width: 900px) {
+  .plan__head { grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); }
+}
+
+.plan__k {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.plan__k::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  background: #FF2E88;
+  transform: skewX(-12deg);
+}
+
+.plan__title {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.4vw, 4rem);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+
+.plan__title .t-em {
+  padding-right: 0.06em;
+  background: var(--sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.plan__note {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.plan__steps {
+  --gap: 1.6rem;
+  --row-gap: 2.4rem;
+  position: relative;
+  display: grid;
+  gap: var(--row-gap) var(--gap);
+  margin: 2.6rem 0 0;
+  padding: 0.6rem 0 0;
+  list-style: none;
+  isolation: isolate;
+}
+
+@media (min-width: 640px) {
+  .plan__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .plan__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.plan__step {
+  position: relative;
+  min-width: 0;
+}
+
+/* The red string, run from each pin to the next one: straight down on a
+   phone, across each row on wider screens. It sits behind the paper, so
+   it only shows in the gaps. */
+.plan__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  z-index: 0;
+  width: 2px;
+  height: calc(100% + var(--row-gap));
+  background: #FF2E88;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+@media (min-width: 640px) {
+  .plan__step:not(:last-child)::after {
+    top: -1px;
+    left: 50%;
+    width: calc(100% + var(--gap));
+    height: 2px;
+  }
+
+  .plan__step:nth-child(2n)::after { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .plan__step:nth-child(2n)::after { display: block; }
+}
+
+.plan__pin {
+  position: absolute;
+  top: -0.5rem;
+  left: 50%;
+  z-index: 2;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin-left: -0.525rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #FFD0E4 0 16%, #FF2E88 46%, #8F004A 100%);
+  box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.plan__step[data-finale="true"] .plan__pin {
+  background: radial-gradient(circle at 34% 30%, #FFF4C6 0 16%, #FFC94A 46%, #A35F00 100%);
+}
+
+/* The cards hang a little crooked and straighten when pointed at. */
+.plan__step:nth-child(1) { --tilt: -1.4deg; }
+.plan__step:nth-child(2) { --tilt: 1deg; }
+.plan__step:nth-child(3) { --tilt: -0.7deg; }
+.plan__step:nth-child(4) { --tilt: 1.3deg; }
+
+.plan__paper {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 1.4rem 1.2rem 1.2rem;
+  border-radius: 3px;
+  background: #FFF6EC;
+  box-shadow: 5px 6px 0 rgba(0, 0, 0, 0.45);
+  color: #1C0A26;
+  rotate: var(--tilt, 0deg);
+  transition:
+    rotate 0.45s var(--ease-out),
+    translate 0.45s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .plan__step:hover .plan__paper {
+    rotate: 0deg;
+    translate: 0 -4px;
+  }
+}
+
+.plan__step[data-finale="true"] .plan__paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  border-radius: 3px 3px 0 0;
+  background: var(--sunset-x);
+}
+
+.plan__tag {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #B80F63;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.plan__step[data-finale="true"] .plan__tag { color: #8A5800; }
+
+.plan__no {
+  margin-top: -0.25rem;
+  color: rgba(28, 10, 38, 0.16);
+  font-size: 2.4rem;
+  font-stretch: 62%;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 0.8;
+}
+
+.plan__label {
+  margin-top: -0.35rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.plan__plain {
+  margin-top: 0.25rem;
+  color: #5F4669;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.plan__copy {
+  margin-top: 0.75rem;
+  color: #3B2246;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.plan__get {
+  margin-top: 0.95rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(28, 10, 38, 0.28);
+  color: #1C0A26;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.plan__get span {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: #765E7F;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.plan__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-top: 2.6rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line-2);
+}
+
+.plan__cta-copy {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-stretch: 62%;
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.plan__cta-copy span {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-stretch: 100%;
+  font-weight: 600;
+  text-transform: none;
+}
+
+} /* end @layer components */

@@ -18,8 +18,9 @@ export const navLinks = [
   { href: "#about",      label: "Profile",  plain: "About"      },
   { href: "#stack",      label: "Arsenal",  plain: "Tech stack" },
   { href: "#projects",   label: "Missions", plain: "Projects"   },
-  { href: "#experience", label: "Career",   plain: "Experience" },
-  { href: "#contact",    label: "Contact",  plain: "Contact"    },
+  { href: "#experience", label: "Career",    plain: "Experience" },
+  { href: "#services",   label: "Contracts", plain: "Services"   },
+  { href: "#contact",    label: "Contact",   plain: "Contact"    },
 ];
 
 export const identityTags = [
@@ -375,6 +376,149 @@ export const experience = [
       "Worked across the stack with Angular 16 on the frontend to connect UI features with backend services.",
       "Gained hands-on experience in IoT integration, bridging web software with embedded hardware in a production-oriented project.",
     ],
+  },
+] as const;
+
+/**
+ * The kinds of work on offer, each one tied to the proof below it: a
+ * mission (a project id) or a role (a company, as written in `experience`).
+ * Every promise here comes from something already shipped.
+ */
+export type ContractProof = { mission: string } | { role: string };
+
+export const contracts = [
+  {
+    id: "back-office",
+    codename: "The Back Office",
+    title: "ERP & business systems",
+    ask: "an ERP or business system",
+    pitch: "One platform for sales, HR, payroll, inventory and accounting, so the business stops running on spreadsheets.",
+    gets: [
+      "Admin panels with role-based access and audit trails",
+      "Modules for sales, receivables, payroll and purchasing",
+      "Insight dashboards your managers will actually open",
+    ],
+    proof: [{ mission: "marrea-erp" }, { role: "DevbeansPH" }],
+    stack: ["Laravel", "Filament", "Livewire", "MySQL"],
+    hue: "#B07CFF",
+  },
+  {
+    id: "code-blue",
+    codename: "Code Blue",
+    title: "Healthcare & operations",
+    ask: "a healthcare or operations system",
+    pitch: "Hospital and back-office workflows where accuracy, access control and uptime come before anything else.",
+    gets: [
+      "Clinical and administrative workflows with role-based access",
+      "Payroll, reporting and integrations across existing systems",
+      "Schema design, migrations and legacy modernization",
+    ],
+    proof: [{ role: "Southern Philippines Medical Center (SPMC)" }],
+    stack: ["Laravel", "Inertia.js", "React", "Django"],
+    hue: "#5AA8FF",
+  },
+  {
+    id: "showroom",
+    codename: "Showroom",
+    title: "Web apps & storefronts",
+    ask: "a web app or storefront",
+    pitch: "Customer-facing sites with a real back office behind them: a catalogue, search, enquiries and an admin.",
+    gets: [
+      "A fast storefront with search, filters and comparisons",
+      "A staff back office with a KPI dashboard and lead pipeline",
+      "Light and dark themes, built for phones first",
+    ],
+    proof: [{ mission: "velora-motors" }],
+    stack: ["React", "Next.js", "Angular", "NestJS"],
+    hue: "#FF4D5A",
+  },
+  {
+    id: "wiretap",
+    codename: "Wiretap",
+    title: "APIs & live dashboards",
+    ask: "an API or a live dashboard",
+    pitch: "REST APIs, real-time maps and dashboards, and the glue that lets separate systems talk to each other.",
+    gets: [
+      "REST APIs with authentication, roles and clean errors",
+      "Live dashboards and maps pushed over Socket.io",
+      "Integrations between the systems you already run",
+    ],
+    proof: [{ mission: "obsentry" }, { mission: "eingress" }],
+    stack: ["Node.js", "NestJS", "Express.js", "PostgreSQL"],
+    hue: "#FF8A3D",
+  },
+  {
+    id: "hot-wire",
+    codename: "Hot Wire",
+    title: "IoT & connected hardware",
+    ask: "an IoT or hardware project",
+    pitch: "Sensors, door locks and microcontrollers wired to a web dashboard: the computer engineering side of the job.",
+    gets: [
+      "Arduino and Raspberry Pi devices wired to a web backend",
+      "GPS, RFID and sensor readings, stored and shown live",
+      "Admin panels to monitor and control devices remotely",
+    ],
+    proof: [{ mission: "obsentry" }, { role: "Jairosoft Inc." }],
+    stack: ["Node.js", "Firebase", "NestJS", "C++"],
+    hue: "#FFC23D",
+  },
+  {
+    id: "fixer",
+    codename: "The Fixer",
+    title: "Maintenance & rescues",
+    ask: "keeping an existing system alive",
+    pitch: "Keep an old system alive or move it forward: bug fixes, speed-ups, migrations and tests that stay green.",
+    gets: [
+      "Bug fixes and performance work, from queries to Redis caching",
+      "Schema migrations and step-by-step legacy modernization",
+      "Unit and feature tests on the paths that matter most",
+    ],
+    proof: [{ role: "Southern Philippines Medical Center (SPMC)" }, { role: "DevbeansPH" }],
+    stack: ["Laravel", "Redis", "MySQL", "PostgreSQL"],
+    hue: "#FF2E88",
+  },
+] as const satisfies readonly {
+  id: string;
+  codename: string;
+  title: string;
+  /** Finishes "I'd like to talk about ..." in a prefilled message. */
+  ask: string;
+  pitch: string;
+  gets: readonly string[];
+  proof: readonly ContractProof[];
+  stack: readonly string[];
+  hue: string;
+}[];
+
+/** How a contract runs, start to finish, as the steps of a heist. */
+export const planSteps = [
+  {
+    tag: "Setup 01",
+    label: "Scope out",
+    plain: "Discovery",
+    copy: "We talk through the problem, the people who will use the system and what done looks like.",
+    get: "A short written brief",
+  },
+  {
+    tag: "Setup 02",
+    label: "The plans",
+    plain: "Planning",
+    copy: "Screens, data model and milestones, agreed on before the first line of code.",
+    get: "A plan with milestones",
+  },
+  {
+    tag: "Setup 03",
+    label: "The job",
+    plain: "Build",
+    copy: "Built in short sprints with code reviews, so you see working software as it lands.",
+    get: "Working builds along the way",
+  },
+  {
+    tag: "Finale",
+    label: "Getaway",
+    plain: "Launch & support",
+    copy: "Launch, handover and documentation, then I stay on for fixes and the next features.",
+    get: "A live system, and support after",
   },
 ] as const;
 

@@ -45,6 +45,14 @@ export const HOME_STOPS: Stop[] = [
   },
   { id: "experience", label: "Career", blip: "career", objective: "Follow the *route* so far.", reward: 7500 },
   {
+    id: "services",
+    label: "Contracts",
+    blip: "contract",
+    objective: "Pick a *contract* to take on.",
+    reward: 15000,
+    tip: { title: "Contracts", body: "*Take a contract* and your message to Jimuel is already half written." },
+  },
+  {
     id: "contact",
     label: "Contact",
     blip: "contact",

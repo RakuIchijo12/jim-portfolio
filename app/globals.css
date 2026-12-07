@@ -4,6 +4,7 @@
 @import "./styles/hud.css";
 @import "./styles/home.css";
 @import "./styles/mission.css";
+@import "./styles/contracts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

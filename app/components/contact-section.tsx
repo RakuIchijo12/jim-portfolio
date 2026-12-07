@@ -53,7 +53,7 @@ export default function ContactSection() {
       <div aria-hidden="true" className="contact__glow" />
       <div className="wrap relative">
         <SectionHead
-          index="05"
+          index="06"
           kicker="Contact"
           plain="Hire me"
           script="Let's talk"

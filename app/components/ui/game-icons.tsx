@@ -6,7 +6,19 @@
 
 type P = { className?: string };
 
-export type BlipKind = "home" | "profile" | "arsenal" | "missions" | "career" | "contact" | "brief" | "route" | "intel" | "goal" | "loadout";
+export type BlipKind =
+  | "home"
+  | "profile"
+  | "arsenal"
+  | "missions"
+  | "career"
+  | "contract"
+  | "contact"
+  | "brief"
+  | "route"
+  | "intel"
+  | "goal"
+  | "loadout";
 
 export function Blip({ kind, className = "h-3.5 w-3.5" }: { kind: BlipKind } & P) {
   switch (kind) {
@@ -43,6 +55,12 @@ export function Blip({ kind, className = "h-3.5 w-3.5" }: { kind: BlipKind } & P
       return (
         <svg viewBox="0 0 16 16" className={className} aria-hidden="true" fill="currentColor">
           <path d="M5.6 2h4.8c.6 0 1 .4 1 1v1.4H15V14H1V4.4h3.6V3c0-.6.4-1 1-1Zm.8 1.6v.8h3.2v-.8Z" />
+        </svg>
+      );
+    case "contract":
+      return (
+        <svg viewBox="0 0 16 16" className={className} aria-hidden="true" fill="currentColor">
+          <path d="M7.1 1h1.8v1.4c1.6.2 2.8 1 3.3 2.4l-1.7.7c-.4-.9-1.1-1.3-2.4-1.3-1.2 0-1.9.4-1.9 1.1 0 .7.6 1 2.1 1.3 2.4.5 4 1.2 4 3.3 0 1.6-1.2 2.7-3.4 2.9V15H7.1v-1.2C5.3 13.6 4 12.7 3.5 11.2l1.8-.6c.4 1 1.3 1.6 2.7 1.6 1.4 0 2.1-.5 2.1-1.2 0-.8-.7-1.1-2.3-1.4C5.6 9.1 4.2 8.4 4.2 6.4c0-1.5 1.1-2.6 2.9-2.9Z" />
         </svg>
       );
     case "contact":

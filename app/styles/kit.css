@@ -36,6 +36,7 @@
 #stack.defer-render      { --defer-h: 1300px; }
 #projects.defer-render   { --defer-h: 3600px; }
 #experience.defer-render { --defer-h: 1500px; }
+#services.defer-render   { --defer-h: 2400px; }
 #contact.defer-render    { --defer-h: 1300px; }
 .footer.defer-render     { --defer-h: 760px; }
 .doc.defer-render        { --defer-h: 800px; }

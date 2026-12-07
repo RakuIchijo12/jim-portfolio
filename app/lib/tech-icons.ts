@@ -26,6 +26,7 @@ export const TECH_ICON_MAP: Record<string, string> = {
   "Laravel":       "backend/laravel.png",
   "PHP":           "languages/php.png",
   "Python":        "languages/python.png",
+  "C++":           "languages/cplusplus.png",
   "Django":        "backend/django.png",
   "Tailwind CSS":  "frontend/tailwind-css.png",
   "Alpine.js":     "frontend/alpine-js.png",

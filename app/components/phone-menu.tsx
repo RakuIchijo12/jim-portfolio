@@ -29,6 +29,7 @@ const TONES: Record<string, [string, string]> = {
   "#stack": ["#FF9A4D", "#E2461B"],
   "#projects": ["#FFD86B", "#F29A0B"],
   "#experience": ["#7DB2FF", "#3B5BDB"],
+  "#services": ["#6FDCFF", "#1C7ED6"],
   "#contact": ["#C29BFF", "#6E3BE8"],
 };
 
@@ -38,6 +39,7 @@ const BLIPS: Record<string, BlipKind> = {
   "#stack": "arsenal",
   "#projects": "missions",
   "#experience": "career",
+  "#services": "contract",
   "#contact": "contact",
 };
 

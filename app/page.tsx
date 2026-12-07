@@ -5,6 +5,7 @@ import AboutSection      from "./components/about-section";
 import StackSection      from "./components/stack-section";
 import ProjectsSection   from "./components/projects-section";
 import ExperienceSection from "./components/experience-section";
+import ServicesSection   from "./components/services-section";
 import ContactSection    from "./components/contact-section";
 import SiteFooter        from "./components/site-footer";
 import Hud               from "./components/hud";
@@ -24,6 +25,7 @@ export default function Home() {
         <StackSection />
         <ProjectsSection />
         <ExperienceSection />
+        <ServicesSection />
         <ContactSection />
       </main>
 

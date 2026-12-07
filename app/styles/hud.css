@@ -370,6 +370,7 @@
 .radar__blip[data-kind="arsenal"]  { --blip: #FF9D5C; }
 .radar__blip[data-kind="missions"] { --blip: #FFC94A; }
 .radar__blip[data-kind="career"]   { --blip: #6FB2FF; }
+.radar__blip[data-kind="contract"] { --blip: #FF8F7A; }
 .radar__blip[data-kind="contact"]  { --blip: #C29BFF; }
 
 /* On the rim, a blip points the way to a stop off the map. */
