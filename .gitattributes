@@ -1,0 +1,2 @@
+# Generated PDFs can be plain ASCII; never rewrite their line endings.
+*.pdf binary

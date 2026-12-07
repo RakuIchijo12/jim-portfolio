@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "og": "node scripts/og-images.mjs"
+    "og": "node scripts/og-images.mjs",
+    "resume": "python scripts/resume.py"
   },
   "dependencies": {
     "framer-motion": "^12.41.0",
