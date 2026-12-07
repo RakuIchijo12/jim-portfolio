@@ -4,14 +4,14 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "framer-motion";
 import { navLinks, resumeHref, socialLinks } from "@/app/lib/data";
-import { closePhone, phoneStore } from "@/app/lib/game";
+import { closePhone, hudStore, phoneStore, toggleHud } from "@/app/lib/game";
 import { toggleTheme } from "@/app/lib/theme";
 import { openPalette } from "@/app/components/command-palette";
 import { usePageTransition } from "@/app/components/motion/page-transition";
 import { scrollToTarget, useLenis } from "@/app/components/motion/smooth-scroll";
 import LocalTime from "@/app/components/ui/local-time";
 import { Palm } from "@/app/components/ui/scene";
-import { BatteryIcon, Blip, MenuListIcon, SignalIcon, type BlipKind } from "@/app/components/ui/game-icons";
+import { BatteryIcon, Blip, HudIcon, MenuListIcon, SignalIcon, type BlipKind } from "@/app/components/ui/game-icons";
 import { DocumentIcon, MoonIcon, SocialIcon } from "@/app/components/ui/icons";
 
 type App = {
@@ -58,6 +58,7 @@ function Phone() {
   const navigate = usePageTransition();
   const lenis = useLenis();
   const firstApp = useRef<HTMLButtonElement>(null);
+  const hudOn = useSyncExternalStore(hudStore.subscribe, hudStore.get, () => true);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -116,6 +117,16 @@ function Phone() {
       run: () => {
         closePhone();
         window.setTimeout(() => toggleTheme(), 300);
+      },
+    },
+    {
+      id: "hud",
+      label: hudOn ? "HUD off" : "HUD on",
+      tone: ["#4A3A66", "#1E1233"],
+      icon: <HudIcon className="h-6 w-6" />,
+      run: () => {
+        closePhone();
+        window.setTimeout(toggleHud, 300);
       },
     },
   ];

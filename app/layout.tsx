@@ -69,12 +69,14 @@ export const viewport: Viewport = {
 };
 
 /* Runs before first paint: marks that scripts run (entrance animations may
-   start hidden), restores the theme, and skips the loading screen when it
-   already played this session or the visitor prefers reduced motion. */
+   start hidden), restores the theme, skips the loading screen when it
+   already played this session or the visitor prefers reduced motion, and
+   keeps the HUD off for a visitor who turned it off. */
 const bootScript = [
   "(function(){var d=document.documentElement;d.classList.add('js');",
   "try{var t=localStorage.getItem('theme');if(t==='light')d.classList.remove('dark');else d.classList.add('dark');}catch(e){}",
   "try{if(sessionStorage.getItem('intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-seen');}catch(e){d.classList.add('intro-seen');}",
+  "try{if(localStorage.getItem('hud')==='off')d.classList.add('hud-off');}catch(e){}",
   "})();",
 ].join("");
 

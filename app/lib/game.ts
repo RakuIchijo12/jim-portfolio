@@ -113,3 +113,24 @@ export const clearBanner = () => bannerStore.set(null);
 export const phoneStore = createStore(false);
 export const openPhone = () => phoneStore.set(true);
 export const closePhone = () => phoneStore.set(false);
+
+/* ── HUD on or off ────────────────────────────────────────────────────── */
+
+/* For visitors who would rather just read: hides the minimap, the cash,
+   the tips and the objective line. The boot script in the layout restores
+   the choice before first paint, so the HUD never flashes on. */
+const hudOnAtLoad = typeof document === "undefined" || !document.documentElement.classList.contains("hud-off");
+
+export const hudStore = createStore<boolean>(hudOnAtLoad);
+
+export function setHud(on: boolean) {
+  document.documentElement.classList.toggle("hud-off", !on);
+  try {
+    localStorage.setItem("hud", on ? "on" : "off");
+  } catch {
+    /* storage blocked: the choice lasts for this page only */
+  }
+  hudStore.set(on);
+}
+
+export const toggleHud = () => setHud(!hudStore.get());

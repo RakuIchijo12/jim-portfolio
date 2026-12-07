@@ -134,7 +134,7 @@ export function HudStatus() {
   );
 }
 
-/* ── Help box, top left ───────────────────────────────────────────────── */
+/* ── Help box, under the cash on wide screens ─────────────────────────── */
 
 export function HelpBox() {
   const help = useSyncExternalStore(helpStore.subscribe, helpStore.get, noHelp);
@@ -155,9 +155,9 @@ export function HelpBox() {
             key={help.id}
             className="helpbox__card"
             data-tone={help.tone}
-            initial={{ opacity: 0, x: -18 }}
+            initial={{ opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -12 }}
+            exit={{ opacity: 0, x: 12 }}
             transition={{ duration: 0.35, ease }}
           >
             <p className="helpbox__title">{help.title}</p>

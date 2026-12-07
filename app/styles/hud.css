@@ -82,6 +82,17 @@
   pointer-events: none;
 }
 
+/* On wide screens the box hangs under the cash, on the right: section
+   heads leave that corner empty, so a tip never sits on a heading. */
+@media (min-width: 768px) {
+  .helpbox {
+    top: calc(var(--nav-h) + 5.4rem);
+    right: clamp(0.75rem, calc((100vw - var(--max)) / 2 - 6.75rem), var(--gutter));
+    left: auto;
+    width: 20rem;
+  }
+}
+
 .helpbox__card {
   position: relative;
   overflow: hidden;
@@ -437,5 +448,14 @@
   background: #5AB0FF;
   transition: transform 0.8s var(--ease-out);
 }
+
+/* ── HUD off ──────────────────────────────────────────────────────────── */
+
+/* Chosen from the interaction menu or the phone, for visitors who would
+   rather just read. The "Mission passed" banner still answers a sent
+   message, since that one confirms something real. */
+.hud-off .hud,
+.hud-off .hud-status,
+.hud-off .helpbox { display: none !important; }
 
 } /* end @layer components */

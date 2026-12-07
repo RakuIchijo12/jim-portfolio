@@ -7,10 +7,11 @@ import { contactEmail, navLinks, projects, resumeHref, socialLinks } from "@/app
 import { lookFor } from "@/app/lib/project-looks";
 import { createStore } from "@/app/lib/store";
 import { toggleTheme } from "@/app/lib/theme";
+import { hudStore, toggleHud } from "@/app/lib/game";
 import { CHEATS } from "@/app/components/cheats";
 import { usePageTransition } from "@/app/components/motion/page-transition";
 import { scrollToTarget, useLenis } from "@/app/components/motion/smooth-scroll";
-import { Blip, type BlipKind } from "@/app/components/ui/game-icons";
+import { Blip, HudIcon, type BlipKind } from "@/app/components/ui/game-icons";
 import {
   ArrowUpRightIcon,
   ChevronIcon,
@@ -153,6 +154,18 @@ function Palette({ onClose }: { onClose: () => void }) {
         run: () => {
           onClose();
           window.setTimeout(() => toggleTheme(), 80);
+        },
+      },
+      {
+        id: "hud",
+        group: "Actions",
+        label: hudStore.get() ? "Turn the HUD off" : "Turn the HUD on",
+        hint: "Minimap, cash and tips",
+        keywords: "hud minimap overlay hide show distraction reading clean focus",
+        icon: <HudIcon className="h-4 w-4" />,
+        run: () => {
+          onClose();
+          window.setTimeout(toggleHud, 80);
         },
       },
       {
